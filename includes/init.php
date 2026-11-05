@@ -388,6 +388,19 @@ function buy_buttons($p, $qty_field = false) {
 /** Product image URL, or a placeholder when none. */
 function product_image($path) { return url($path ?: 'assets/images/placeholder.svg'); }
 
+/** Square product photo + name, same look as the cart rows (checkout, order page, order progress).
+    $link = false leaves out the links (e.g. inside a card that is already one big link). */
+function product_line($id, $name, $image, $link = true, $suffix = '') {
+    $img  = '<img class="cart-thumb" src="' . e(product_image($image)) . '" alt="" width="56" height="56" loading="lazy">';
+    $text = e($name) . $suffix;
+    if ($link) {
+        $href = e(url('product.php?id=' . (int)$id));
+        $img  = '<a href="' . $href . '">' . $img . '</a>';
+        $text = '<a href="' . $href . '">' . $text . '</a>';
+    }
+    return '<div class="cart-product">' . $img . '<span>' . $text . '</span></div>';
+}
+
 /** Only accept Facebook video links. */
 function is_facebook_url($u) { return (bool)preg_match('#^https://((www|m|web)\.)?facebook\.com/|^https://fb\.watch/#i', $u); }
 

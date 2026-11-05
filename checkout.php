@@ -82,7 +82,7 @@ require __DIR__ . '/includes/header.php';
     <div class="table-wrap"><table>
       <tr><th>Product</th><th>Qty</th><th>Subtotal</th></tr>
       <?php foreach ($items as $it): ?>
-        <tr><td><?= e($it['name']) ?></td><td><?= (int)$it['quantity'] ?></td><td><?= peso($it['price'] * $it['quantity']) ?></td></tr>
+        <tr><td><?= product_line($it['equipment_id'], $it['name'], $it['image_url']) ?></td><td><?= (int)$it['quantity'] ?></td><td><?= peso($it['price'] * $it['quantity']) ?></td></tr>
       <?php endforeach; ?>
     </table></div>
     <form method="post" class="form-box form-wide">

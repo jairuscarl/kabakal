@@ -24,10 +24,10 @@ $orders = fetch_orders("AND o.customer_id = ? AND o.status IN ('pending', 'paid'
 $names = [];
 if ($orders) {
     $ids = array_column($orders, 'order_id');
-    $st = $pdo->prepare('SELECT oi.order_id, e.name, oi.quantity FROM order_item oi JOIN equipment e ON e.equipment_id = oi.equipment_id
+    $st = $pdo->prepare('SELECT oi.order_id, oi.equipment_id, e.name, e.image_url, oi.quantity FROM order_item oi JOIN equipment e ON e.equipment_id = oi.equipment_id
                          WHERE oi.order_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')');
     $st->execute($ids);
-    foreach ($st->fetchAll() as $it) $names[$it['order_id']][] = $it['name'] . ($it['quantity'] > 1 ? ' ×' . (int)$it['quantity'] : '');
+    foreach ($st->fetchAll() as $it) $names[$it['order_id']][] = $it;   // photo + name of each product in the order
 }
 $steps = ['pending' => 'Order placed', 'paid' => 'Paid', 'shipped' => 'Shipped', 'in_transit' => 'In transit', 'delivered' => 'Delivered'];
 // Line icon drawn above each step's dot (24x24 outline, coloured like the step text)
@@ -62,7 +62,11 @@ require __DIR__ . '/includes/header.php';
         <a class="conv-open" href="<?= url('order_confirm.php?id=' . (int)$o['order_id']) ?>"><strong>Order #<?= (int)$o['order_id'] ?></strong></a>
         <span class="muted"><?= e(date('M j, Y', strtotime($o['order_date']))) ?> · <?= peso($o['total_amount']) ?></span>
       </div>
-      <p class="muted track-items"><?= e(implode(', ', $names[$o['order_id']] ?? [])) ?></p>
+      <div class="track-items">
+        <?php foreach ($names[$o['order_id']] ?? [] as $it): ?>
+          <?= product_line($it['equipment_id'], $it['name'], $it['image_url'], false, $it['quantity'] > 1 ? ' ×' . (int)$it['quantity'] : '') ?>
+        <?php endforeach; ?>
+      </div>
       <ol class="track-steps">
         <?php $n = 0; foreach ($o_steps as $key => $label): ?>
           <li class="<?= $n < $at ? 'done' : ($n === $at ? 'current' : '') ?>" style="--i: <?= $n ?>"><?php /* --i: step order for the fill animation */ ?>
