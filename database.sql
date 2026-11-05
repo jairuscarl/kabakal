@@ -144,6 +144,8 @@ CREATE TABLE orders (
                     NOT NULL DEFAULT 'pending',
   shipping_date     DATE NULL,
   shipping_address  VARCHAR(255) NOT NULL,
+  cancel_reason     VARCHAR(255) NULL,        -- ADDED: reason the customer picked when cancelling
+  cancelled_at      TIMESTAMP NULL DEFAULT NULL,  -- ADDED: when the order was cancelled
   created_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (order_id),
   KEY idx_orders_customer (customer_id),
@@ -420,14 +422,18 @@ WHERE name IN ('Monster Smith Machine w/ Pec Deck (New)', 'Spin Bike Yellow/Blac
 CREATE TABLE review (
   review_id   INT UNSIGNED NOT NULL AUTO_INCREMENT,
   customer_id INT UNSIGNED NOT NULL,
+  equipment_id INT UNSIGNED NULL,  -- ADDED: product the review is about (NULL = general shop review)
   rating      TINYINT UNSIGNED NOT NULL CHECK (rating BETWEEN 1 AND 5),
   comment     TEXT NOT NULL,
   image_url   VARCHAR(255) NULL,   -- e.g. uploads/reviews/ab12....jpg
   created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (review_id),
   KEY idx_review_customer (customer_id),
+  KEY idx_review_equipment (equipment_id),
   CONSTRAINT fk_review_customer FOREIGN KEY (customer_id)
-    REFERENCES customer (customer_id) ON UPDATE CASCADE ON DELETE CASCADE
+    REFERENCES customer (customer_id) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_review_equipment FOREIGN KEY (equipment_id)
+    REFERENCES equipment (equipment_id) ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 -- Heart button on each review: one like per customer per review, counted for display.

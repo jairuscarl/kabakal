@@ -56,6 +56,30 @@ try {
     if (!$has_avatar) $pdo->exec('ALTER TABLE customer ADD COLUMN avatar_url VARCHAR(255) NULL AFTER address');
 } catch (PDOException $e) { /* ignored on purpose: the check simply runs again on the next request */ }
 
+// Customer cancelling an order stores a reason and time (order_confirm.php, admin/order_view.php).
+// These columns were missing from database.sql for a while, so older databases get them here.
+try {
+    $has_cancel = $pdo->query("SELECT COUNT(*) FROM information_schema.COLUMNS
+                               WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orders'
+                                 AND COLUMN_NAME = 'cancel_reason'")->fetchColumn();
+    if (!$has_cancel) {
+        $pdo->exec('ALTER TABLE orders ADD COLUMN cancel_reason VARCHAR(255) NULL AFTER shipping_address,
+                    ADD COLUMN cancelled_at TIMESTAMP NULL DEFAULT NULL AFTER cancel_reason');
+    }
+} catch (PDOException $e) { /* ignored on purpose: the check simply runs again on the next request */ }
+
+// Reviews can be about one product (Reviews page product picker, product page reviews).
+// review.equipment_id was missing from database.sql for a while, so older databases get it here.
+try {
+    $has_review_product = $pdo->query("SELECT COUNT(*) FROM information_schema.COLUMNS
+                                       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'review'
+                                         AND COLUMN_NAME = 'equipment_id'")->fetchColumn();
+    if (!$has_review_product) {
+        $pdo->exec('ALTER TABLE review ADD COLUMN equipment_id INT UNSIGNED NULL AFTER customer_id, ADD KEY idx_review_equipment (equipment_id),
+                    ADD CONSTRAINT fk_review_equipment FOREIGN KEY (equipment_id) REFERENCES equipment (equipment_id) ON UPDATE CASCADE ON DELETE SET NULL');
+    }
+} catch (PDOException $e) { /* ignored on purpose: the check simply runs again on the next request */ }
+
 // Customer's light / dark mode choice (My Account > Preferences); the shop is dark by default
 try {
     $has_theme = $pdo->query("SELECT COUNT(*) FROM information_schema.COLUMNS
@@ -312,6 +336,13 @@ function avatar_html($path, $name, $size = 36) {
     if ($path) return '<img class="avatar" src="' . e(url($path)) . '" alt="" style="' . $style . '">';
     $letter = function_exists('mb_substr') ? mb_strtoupper(mb_substr(trim((string)$name) ?: '?', 0, 1)) : strtoupper(substr(trim((string)$name) ?: '?', 0, 1));
     return '<span class="avatar avatar-letter" aria-hidden="true" style="' . $style . '">' . e($letter) . '</span>';
+}
+
+/** Receipt icon (a paper slip with a torn bottom edge and text lines), used on the receipt buttons. */
+function icon_receipt($size = 18) {
+    return '<svg class="btn-svg" viewBox="0 0 24 24" width="' . (int)$size . '" height="' . (int)$size . '" fill="none" stroke="currentColor" stroke-width="2" '
+         . 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+         . '<path d="M5 2h14v20l-2.33-1.5L14.33 22 12 20.5 9.67 22 7.33 20.5 5 22z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>';
 }
 
 /** "Add to cart" icon: the navbar's cart drawing, scaled down a little and moved down-left to make room

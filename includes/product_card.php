@@ -2,7 +2,7 @@
 /** Prints one product card. $p needs: equipment_id, name, price, image_url, stock_quantity, category_name */
 function product_card($p) { ?>
   <article class="card">
-    <a href="<?= url('product.php?id=' . (int)$p['equipment_id']) ?>">
+    <a href="<?= url('product.php?id=' . (int)$p['equipment_id']) ?>" tabindex="-1" aria-hidden="true">
       <img src="<?= e(product_image($p['image_url'])) ?>" alt="<?= e($p['name']) ?>" loading="lazy">
     </a>
     <div class="card-body">

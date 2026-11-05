@@ -128,6 +128,7 @@ img, video { max-width: 100%; display: block; }
 /* ---- Buttons ---- */
 .btn { display: inline-block; background: var(--orange); color: #000; border: 2px solid var(--orange); padding: 11px 22px; border-radius: 6px; font: 700 1rem "Oswald", Impact, sans-serif; text-transform: uppercase; letter-spacing: .6px; cursor: pointer; text-decoration: none; }
 .btn:hover { background: var(--orange-dark); border-color: var(--orange-dark); text-decoration: none; }
+.btn .btn-svg { display: inline-block; vertical-align: -3px; margin-right: 6px; }   /* icon in front of a button label (e.g. receipt) */
 .btn-outline { background: transparent; color: var(--orange); } .btn-outline:hover { background: var(--orange); color: #000; }
 .btn-danger { background: transparent; border-color: var(--red); color: var(--red); } .btn-danger:hover { background: var(--red); border-color: var(--red); color: #000; }
 .btn-danger-solid { background: var(--red); border-color: var(--red); color: #000; } .btn-danger-solid:hover { background: var(--red-dark); border-color: var(--red-dark); color: #000; }
@@ -189,7 +190,10 @@ img, video { max-width: 100%; display: block; }
 .card-body h3 { margin: 0; color: var(--white); } .card-cat { color: var(--muted); font-size: .85rem; }
 .price { font: 700 1.4rem "Oswald", Impact, sans-serif; color: var(--orange); }
 .card-body .btn { margin-top: auto; text-align: center; }
-.card-body { position: relative; }
+/* whole card is clickable: the title link stretches over the card; buttons sit above it */
+.card { position: relative; cursor: pointer; }
+.card-body h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.card-body .buy-row, .card-body .btn { position: relative; z-index: 2; }
 
 /* price is the first of the bottom group, so it takes all the free space above it */
 .card-body .price { margin-top: auto; }
