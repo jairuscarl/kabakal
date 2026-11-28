@@ -3,3 +3,11 @@ assets/videos/
 
 /Portfolio/
 
+
+# Separate projects (not part of Kabakal)
+/vairus-university/
+/vairus-university-main/
+/rizing3-Online-Enrollment-System-rizing-portal-redesign/
+
+# Local secrets (SMTP password)
+/config.local.php

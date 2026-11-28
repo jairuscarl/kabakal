@@ -42,8 +42,8 @@ $nav_icon = fn($key) => '<svg class="nav-icon" viewBox="0 0 24 24" width="18" he
   <title><?= e(($page_title ?? 'Admin') . ' | Kabakal Admin') ?></title>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="<?= url('assets/images/favicon.png') ?>">
-  <link rel="stylesheet" href="<?= url('assets/css/style.css') ?>">
-  <link rel="stylesheet" href="<?= url('assets/css/admin.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/style.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/admin.css') ?>">
   <?= admin_theme_script() ?>
 </head>
 <body class="admin-theme admin-layout">
@@ -59,7 +59,7 @@ $nav_icon = fn($key) => '<svg class="nav-icon" viewBox="0 0 24 24" width="18" he
           <?php if ($file === 'messages.php' && $unread_msgs): ?><span class="cart-badge"><?= $unread_msgs ?></span><?php endif; ?></a>
       <?php endforeach; ?>
       <a href="<?= url('index.php') ?>" target="_blank" class="admin-nav-bottom"><?= $nav_icon('view_site') ?><span class="nav-label">View site</span></a>
-      <a href="<?= url('admin/logout.php') ?>" class="btn btn-sm btn-danger-solid"><?= $nav_icon('logout') ?><span class="nav-label">Logout (<?= e($admin_short) ?>)</span></a>
+      <a href="<?= url('admin/logout.php') ?>" class="btn btn-sm btn-danger-solid" data-confirm="Are you sure you want to log out?"><?= $nav_icon('logout') ?><span class="nav-label">Logout (<?= e($admin_short) ?>)</span></a>
     </nav>
   </div>
 </header>

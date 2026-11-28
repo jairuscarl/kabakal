@@ -276,6 +276,18 @@ textarea.address-box { min-height: 0; } /* my_account.php delivery address: 3 ro
 .pw-toggle .icon-eye-off { display: none; }
 .pw-toggle.is-visible .icon-eye { display: none; }
 .pw-toggle.is-visible .icon-eye-off { display: block; }
+/* Required-field marks and messages (login / register / verify, see .js-validate in main.js) */
+.req { color: var(--red); font-weight: 700; }
+.field-error { color: var(--red); font-size: .88rem; margin: 5px 0 0; }
+input.is-invalid, input.is-invalid:focus { border-color: var(--red); }
+.pw-match { font-size: .88rem; margin: 5px 0 0; font-weight: 600; }
+.pw-match.ok { color: var(--green); } .pw-match.bad { color: var(--red); }
+/* verify.php: four one-digit boxes for the code */
+.otp-boxes { display: flex; gap: 12px; justify-content: center; }
+.otp-boxes .otp-box { width: 60px; height: 68px; padding: 0; text-align: center; font-size: 1.9rem; font-weight: 700; caret-color: var(--orange); }
+.otp-boxes.is-invalid .otp-box { border-color: var(--red); }
+@media (max-width: 380px) { .otp-boxes { gap: 8px; } .otp-boxes .otp-box { width: 50px; height: 58px; } }
+.otp-resend { display: flex; gap: 14px; align-items: center; justify-content: space-between; margin-top: 16px; }
 /* Hide Edge/IE's own reveal button so there is only one eye icon */
 .pw-field input::-ms-reveal, .pw-field input::-ms-clear { display: none; }
 

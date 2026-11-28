@@ -51,6 +51,6 @@ $tel = fn($n) => 'tel:' . preg_replace('/[^0-9+]/', '', $n);
   </div>
   <div class="copy">&copy; <?= date('Y') ?> <?= e(setting('shop_name')) ?>. All rights reserved.</div>
 </footer>
-<script src="<?= url('assets/js/main.js') ?>"></script>
+<script src="<?= asset('assets/js/main.js') ?>"></script>
 </body>
 </html>

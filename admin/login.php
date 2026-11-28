@@ -22,8 +22,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <title>Admin Login | Kabakal</title>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="<?= url('assets/images/favicon.png') ?>">
-  <link rel="stylesheet" href="<?= url('assets/css/style.css') ?>">
-  <link rel="stylesheet" href="<?= url('assets/css/admin.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/style.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/admin.css') ?>">
   <?= admin_theme_script() ?>
 </head><body class="admin-theme">
 <?= theme_toggle_button('theme-toggle-floating') ?>
@@ -39,5 +39,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </form>
   <p class="muted"><a href="<?= url('index.php') ?>">&larr; Back to shop</a></p>
 </div></div>
-<script src="<?= url('assets/js/main.js') ?>"></script>
+<script src="<?= asset('assets/js/main.js') ?>"></script>
 </body></html>

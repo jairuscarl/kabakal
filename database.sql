@@ -463,3 +463,13 @@ CREATE TABLE review_reply (
   CONSTRAINT fk_review_reply_admin FOREIGN KEY (admin_id)
     REFERENCES admin (admin_id) ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- ADDED: rate limiting for failed logins and registration verification emails (includes/init.php rate_hit / rate_count)
+CREATE TABLE rate_limit (
+  id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  action     VARCHAR(30)  NOT NULL,
+  rkey       VARCHAR(190) NOT NULL,
+  created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_rate (action, rkey, created_at)
+) ENGINE=InnoDB;

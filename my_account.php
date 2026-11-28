@@ -72,7 +72,7 @@ require __DIR__ . '/includes/header.php';
       <?php endforeach; ?>
       <a href="<?= url('notifications.php') ?>">Inbox<?php if ($inbox_unread): ?><span class="cart-badge"><?= $inbox_unread ?></span><?php endif; ?></a>
     </nav>
-    <a class="btn btn-sm btn-danger-solid btn-block" href="<?= url('logout.php') ?>">Logout</a>
+    <a class="btn btn-sm btn-danger-solid btn-block" href="<?= url('logout.php') ?>" data-confirm="Are you sure you want to log out?">Logout</a>
   </aside>
 
   <section class="account-main">

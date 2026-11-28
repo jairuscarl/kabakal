@@ -15,6 +15,12 @@ document.addEventListener('submit', function (ev) {
   if (msg && !confirm(msg)) ev.preventDefault();
 });
 
+// Same for links marked data-confirm="message" (e.g. Logout: "Are you sure you want to log out?")
+document.addEventListener('click', function (ev) {
+  var link = ev.target.closest && ev.target.closest('a[data-confirm]');
+  if (link && !confirm(link.getAttribute('data-confirm'))) ev.preventDefault();
+});
+
 // Live image preview for <input type="file" data-preview="#imgId">
 document.querySelectorAll('input[data-preview]').forEach(function (input) {
   input.addEventListener('change', function () {
@@ -46,6 +52,131 @@ document.querySelectorAll('.pw-toggle').forEach(function (btn) {
     btn.setAttribute('title', show ? 'Hide password' : 'Show password');
     input.focus();                                 // keep the caret in the field
   });
+});
+
+// Form checks for forms marked class="js-validate" (login, register, verify code).
+// Shows a red message under each required field that is empty ("This field is required.")
+// and, on the confirm-password field (data-match="password"), says whether the passwords
+// match. The server checks everything again, so this is only for quick feedback.
+document.querySelectorAll('form.js-validate').forEach(function (form) {
+  function errorEl(input) {
+    var group = input.closest('.form-group');
+    var el = group && group.querySelector('.field-error');
+    if (!el && group) {                       // field had no server-rendered slot: add one
+      el = document.createElement('p');
+      el.className = 'field-error';
+      el.hidden = true;
+      group.appendChild(el);
+    }
+    return el;
+  }
+  function message(input) {
+    var v = input.value.trim();
+    if (input.required && v === '') return 'This field is required.';
+    if (v === '') return '';
+    if (input.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Please enter a valid email address.';
+    var min = parseInt(input.getAttribute('minlength'), 10);
+    if (min && input.value.length < min) return 'Must be at least ' + min + ' characters.';
+    var pat = input.getAttribute('pattern');
+    if (pat && !new RegExp('^(?:' + pat + ')$').test(v)) return 'Please enter the 4-digit code.';
+    var other = input.getAttribute('data-match') && form.querySelector('#' + input.getAttribute('data-match'));
+    if (other && input.value !== other.value) return 'Passwords do not match.';
+    return '';
+  }
+  function check(input) {
+    var msg = message(input), el = errorEl(input);
+    if (el) { el.textContent = msg; el.hidden = msg === ''; }
+    input.classList.toggle('is-invalid', msg !== '');
+    input.setAttribute('aria-invalid', msg !== '');
+    return msg === '';
+  }
+  // Live "Passwords match / do not match" line under the confirm field
+  function matchHint() {
+    form.querySelectorAll('input[data-match]').forEach(function (confirmInput) {
+      var other = form.querySelector('#' + confirmInput.getAttribute('data-match'));
+      var hint = confirmInput.closest('.form-group').querySelector('.pw-match');
+      if (!other || !hint) return;
+      if (confirmInput.value === '') { hint.hidden = true; return; }
+      var ok = confirmInput.value === other.value;
+      hint.hidden = false;
+      hint.textContent = ok ? '✓ Passwords match' : '✗ Passwords do not match';
+      hint.classList.toggle('ok', ok);
+      hint.classList.toggle('bad', !ok);
+      // the red error line would say the same thing, so hide it while the hint is showing
+      var el = errorEl(confirmInput);
+      if (el && el.textContent === 'Passwords do not match.') el.hidden = true;
+    });
+  }
+  var fields = form.querySelectorAll('input:not([type=hidden]):not(.otp-box)');   // code boxes: see below
+  fields.forEach(function (input) {
+    input.addEventListener('blur', function () { check(input); matchHint(); });
+    input.addEventListener('input', function () {
+      if (input.classList.contains('is-invalid')) check(input);   // clear the error as soon as it is fixed
+      if (input.closest('.pw-field')) matchHint();
+    });
+  });
+  form.addEventListener('submit', function (ev) {
+    var firstBad = null;
+    fields.forEach(function (input) { if (!check(input) && !firstBad) firstBad = input; });
+    matchHint();
+    if (firstBad) { ev.preventDefault(); firstBad.focus(); }
+  });
+});
+
+// Verify page: the 4-digit code is typed into 4 boxes (one digit each). Typing jumps to the
+// next box, Backspace on an empty box goes back, arrow keys move, and pasting "1234" (or the
+// phone's one-time-code autofill) spreads the digits over all boxes. Submits once all 4 are in.
+document.querySelectorAll('.otp-boxes').forEach(function (wrap) {
+  var boxes = Array.prototype.slice.call(wrap.querySelectorAll('.otp-box'));
+  var form = wrap.closest('form');
+  var err = form.querySelector('.field-error[data-for="code"]');
+  function fill(start, digits) {
+    for (var i = 0; i < digits.length && start + i < boxes.length; i++) boxes[start + i].value = digits[i];
+    var next = Math.min(start + digits.length, boxes.length - 1);
+    boxes[next].focus(); boxes[next].select();
+    if (boxes.every(function (b) { return b.value !== ''; })) form.requestSubmit ? form.requestSubmit() : form.submit();
+  }
+  boxes.forEach(function (box, i) {
+    box.addEventListener('input', function (ev) {
+      // A key typed into a box that already had a digit: keep just the new key, not both.
+      var raw = ev.inputType === 'insertText' && ev.data ? ev.data : box.value;
+      var digits = raw.replace(/\D/g, '');
+      box.value = '';
+      wrap.classList.remove('is-invalid');
+      if (err) err.hidden = true;
+      if (digits) fill(i, digits.split(''));
+    });
+    box.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Backspace' && box.value === '' && i > 0) { boxes[i - 1].value = ''; boxes[i - 1].focus(); ev.preventDefault(); }
+      else if (ev.key === 'ArrowLeft' && i > 0) { boxes[i - 1].focus(); ev.preventDefault(); }
+      else if (ev.key === 'ArrowRight' && i < boxes.length - 1) { boxes[i + 1].focus(); ev.preventDefault(); }
+    });
+    box.addEventListener('focus', function () { box.select(); });
+    box.addEventListener('paste', function (ev) {
+      var text = (ev.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+      if (!text) return;
+      ev.preventDefault();
+      fill(0, text.slice(0, boxes.length).split(''));
+    });
+  });
+  form.addEventListener('submit', function (ev) {
+    var empty = boxes.filter(function (b) { return !/^\d$/.test(b.value); })[0];
+    if (!empty) return;
+    ev.preventDefault();
+    wrap.classList.add('is-invalid');
+    if (err) { err.textContent = 'Please enter the 4-digit code.'; err.hidden = false; }
+    empty.focus();
+  });
+});
+document.querySelectorAll('button[data-wait]').forEach(function (btn) {
+  var left = parseInt(btn.getAttribute('data-wait'), 10) || 0, label = btn.textContent;
+  if (left <= 0) return;
+  btn.disabled = true;
+  (function tick() {
+    if (left <= 0) { btn.disabled = false; btn.textContent = label; return; }
+    btn.textContent = label + ' (' + left + 's)';
+    left--; setTimeout(tick, 1000);
+  })();
 });
 
 // Fullscreen lightbox for review photos: click a .js-lightbox thumbnail to see

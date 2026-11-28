@@ -10,6 +10,14 @@ require_once __DIR__ . '/../config.php';
 ini_set('display_errors', DEBUG ? '1' : '0');
 error_reporting(E_ALL);
 
+// Session cookie: not readable by JavaScript, not sent on cross-site posts, HTTPS-only when
+// the live site runs on HTTPS. use_strict_mode refuses session ids the server never issued.
+ini_set('session.use_strict_mode', '1');
+session_set_cookie_params([
+    'httponly' => true,
+    'samesite' => 'Lax',
+    'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+]);
 session_start();
 
 // ---------- Database connection (PDO) ----------
@@ -162,6 +170,18 @@ try {
     ) ENGINE=InnoDB");
 } catch (PDOException $e) { /* ignored on purpose: the check simply runs again on the next request */ }
 
+// Rate limiting (login attempts, verification emails): one row per attempt, see rate_count().
+try {
+    $pdo->exec("CREATE TABLE IF NOT EXISTS rate_limit (
+        id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+        action     VARCHAR(30)  NOT NULL,
+        rkey       VARCHAR(190) NOT NULL,
+        created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (id),
+        KEY idx_rate (action, rkey, created_at)
+    ) ENGINE=InnoDB");
+} catch (PDOException $e) { /* ignored on purpose: the check simply runs again on the next request */ }
+
 // ---------- Small helpers ----------
 
 /** Escape text before printing it in HTML (prevents XSS). */
@@ -183,6 +203,13 @@ function peso($n) { return '₱' . number_format((float)$n, 2); }
 
 /** Build a URL for a page or file, e.g. url('products.php') */
 function url($path = '') { return BASE_URL . '/' . ltrim($path, '/'); }
+
+/** URL of a CSS/JS file with ?v=<last change time>, so browsers fetch it again after every edit
+ *  instead of showing an old cached copy. */
+function asset($path) {
+    $file = ROOT_PATH . '/' . ltrim($path, '/');
+    return url($path) . (is_file($file) ? '?v=' . filemtime($file) : '');
+}
 
 /** Redirect to a page inside the site and stop. */
 function redirect($path) { header('Location: ' . url($path)); exit; }
@@ -735,7 +762,7 @@ function trash_icon($size = 16) {
  * $id    = input id (and what the label points at)  $name = form field name
  * $label = text shown above the input              $extra = extra input attributes
  */
-function pw_field($id, $name, $label, $extra = '') {
+function pw_field($id, $name, $label, $extra = '', $after = '') {
     $eye = '<svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" '
          . 'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
          . '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -744,9 +771,116 @@ function pw_field($id, $name, $label, $extra = '') {
          . '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94'
          . 'M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>'
          . '<line x1="1" y1="1" x2="23" y2="23"/></svg>';
-    return '<div class="form-group"><label for="' . e($id) . '">' . e($label) . '</label>'
+    // A label ending in " *" gets a red asterisk (required field), like the other register fields.
+    $label_html = substr($label, -2) === ' *' ? e(substr($label, 0, -2)) . ' <span class="req">*</span>' : e($label);
+    return '<div class="form-group"><label for="' . e($id) . '">' . $label_html . '</label>'
          . '<div class="pw-field"><input type="password" id="' . e($id) . '" name="' . e($name) . '"'
          . ($extra !== '' ? ' ' . $extra : '') . '>'
          . '<button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false" '
-         . 'title="Show password">' . $eye . $eye_off . '</button></div></div>';
+         . 'title="Show password">' . $eye . $eye_off . '</button></div>' . $after . '</div>';
+}
+
+/** Red "This field is required." style message under a field. $errors = ['field' => 'message']. */
+function field_error(array $errors, $field) {
+    return '<p class="field-error" data-for="' . e($field) . '"' . (isset($errors[$field]) ? '' : ' hidden') . '>'
+         . e($errors[$field] ?? '') . '</p>';
+}
+
+// ---------- Rate limiting ----------
+
+/** Record one attempt of $action (e.g. 'login_fail') for $key (e.g. an email or IP). */
+function rate_hit($action, $key) {
+    global $pdo;
+    $pdo->prepare('INSERT INTO rate_limit (action, rkey) VALUES (?, ?)')->execute([$action, substr((string)$key, 0, 190)]);
+    if (random_int(1, 50) === 1) $pdo->exec('DELETE FROM rate_limit WHERE created_at < NOW() - INTERVAL 1 DAY');  // tidy up now and then
+}
+/** How many attempts of $action for $key happened in the last $seconds. */
+function rate_count($action, $key, $seconds) {
+    global $pdo;
+    $st = $pdo->prepare('SELECT COUNT(*) FROM rate_limit WHERE action = ? AND rkey = ? AND created_at > NOW() - INTERVAL ? SECOND');
+    $st->execute([$action, substr((string)$key, 0, 190), (int)$seconds]);
+    return (int)$st->fetchColumn();
+}
+function client_ip() { return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'; }
+
+// ---------- Email ----------
+
+/** Is SMTP set up in config.php / config.local.php? */
+function mail_configured() { return SMTP_HOST !== '' && SMTP_USER !== '' && SMTP_PASS !== ''; }
+
+/** Send an email through SMTP (PHPMailer). Returns true when the server accepted it. */
+function send_mail($to, $subject, $html, $text) {
+    if (!mail_configured()) return false;
+    require_once ROOT_PATH . '/vendor/autoload.php';
+    $m = new PHPMailer\PHPMailer\PHPMailer(true);
+    try {
+        $m->isSMTP();
+        $m->Host       = SMTP_HOST;
+        $m->Port       = (int)SMTP_PORT;
+        $m->SMTPAuth   = true;
+        $m->Username   = SMTP_USER;
+        $m->Password   = SMTP_PASS;
+        $m->SMTPSecure = SMTP_SECURE === 'ssl' ? PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS : PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
+        $m->CharSet    = 'UTF-8';
+        $m->Timeout    = 15;
+        $m->setFrom(MAIL_FROM ?: SMTP_USER, MAIL_FROM_NAME);
+        $m->addAddress($to);
+        $m->Subject = $subject;
+        $m->isHTML(true);
+        $m->Body    = $html;
+        $m->AltBody = $text;
+        $m->send();
+        return true;
+    } catch (Throwable $ex) {
+        error_log('send_mail failed: ' . $m->ErrorInfo . ' ' . $ex->getMessage());
+        return false;
+    }
+}
+
+// ---------- Registration email verification (register.php -> verify.php) ----------
+// The account is only created after the code is entered, so unverified emails never
+// reach the customer table. The pending sign-up lives in $_SESSION['pending_reg'].
+const OTP_TTL        = 600;  // code is valid for 10 minutes
+const OTP_MAX_TRIES  = 5;    // wrong guesses before the code is thrown away
+const OTP_RESEND_GAP = 60;   // seconds between "resend code" clicks
+
+/**
+ * Make a new 4-digit code for the pending sign-up and email it.
+ * Returns '' on success, otherwise an error message for the customer.
+ */
+function send_registration_code() {
+    $p = &$_SESSION['pending_reg'];
+    $email = $p['email'];
+    // Stop people using the form to flood someone's inbox (or our SMTP quota).
+    if (rate_count('otp_email', strtolower($email), 3600) >= 5 || rate_count('otp_ip', client_ip(), 3600) >= 15) {
+        return 'Too many codes were sent. Please wait an hour and try again.';
+    }
+    $code = str_pad((string)random_int(0, 9999), 4, '0', STR_PAD_LEFT);
+    $p['code_hash'] = password_hash($code, PASSWORD_DEFAULT);
+    $p['expires']   = time() + OTP_TTL;
+    $p['tries']     = 0;
+    $p['sent_at']   = time();
+    unset($p['dev_code']);
+
+    $shop = setting('shop_name', 'Kabakal Fitness');
+    $html = '<div style="font-family:Arial,sans-serif;font-size:15px;color:#222">'
+          . '<p>Hi ' . e($p['first_name']) . ',</p>'
+          . '<p>Your ' . e($shop) . ' verification code is:</p>'
+          . '<p style="font-size:32px;font-weight:bold;letter-spacing:8px;margin:16px 0">' . $code . '</p>'
+          . '<p>It expires in 10 minutes. If you did not try to create an account, you can ignore this email.</p></div>';
+    $text = "Hi {$p['first_name']},\n\nYour $shop verification code is: $code\n\nIt expires in 10 minutes. "
+          . "If you did not try to create an account, you can ignore this email.";
+
+    if (mail_configured()) {
+        if (!send_mail($email, "$code is your $shop verification code", $html, $text)) {
+            return 'We could not send the email right now. Please check the address or try again in a minute.';
+        }
+    } elseif (DEBUG) {
+        $p['dev_code'] = $code;       // local testing only: verify.php shows it on screen
+    } else {
+        return 'Email sending is not set up yet. Please contact the shop.';
+    }
+    rate_hit('otp_email', strtolower($email));
+    rate_hit('otp_ip', client_ip());
+    return '';
 }
