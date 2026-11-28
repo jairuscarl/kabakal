@@ -21,6 +21,77 @@ document.addEventListener('click', function (ev) {
   if (link && !confirm(link.getAttribute('data-confirm'))) ev.preventDefault();
 });
 
+// Header search: results appear under the box as you type (no Enter needed).
+// Asks search_suggest.php ~200 ms after the last key. Arrow keys move through the results,
+// Enter opens the highlighted one (or the full product list when none is highlighted),
+// Esc or clicking elsewhere closes the list.
+document.querySelectorAll('form.nav-search[data-suggest]').forEach(function (form) {
+  var input = form.querySelector('input[type=search]');
+  var box = form.querySelector('.search-results');
+  var endpoint = form.getAttribute('data-suggest');
+  var timer = null, ctrl = null, active = -1, lastQ = null;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function items() { return box.querySelectorAll('.search-item'); }
+  function open(show) {
+    box.hidden = !show;
+    input.setAttribute('aria-expanded', show);
+    if (!show) { active = -1; input.removeAttribute('aria-activedescendant'); }
+  }
+  function highlight(i) {
+    var list = items();
+    if (!list.length) return;
+    active = (i + list.length) % list.length;
+    list.forEach(function (el, n) { el.classList.toggle('active', n === active); el.setAttribute('aria-selected', n === active); });
+    input.setAttribute('aria-activedescendant', list[active].id);
+    list[active].scrollIntoView({ block: 'nearest' });
+  }
+  function render(q, data) {
+    var all = form.action + '?q=' + encodeURIComponent(q);
+    if (!data.results.length) {
+      box.innerHTML = '<p class="search-empty">No products match &ldquo;' + esc(q) + '&rdquo;.</p>';
+    } else {
+      box.innerHTML = data.results.map(function (r, i) {
+        return '<a class="search-item" role="option" id="search-opt-' + i + '" href="' + esc(r.url) + '">'
+          + '<img src="' + esc(r.image) + '" alt="" loading="lazy">'
+          + '<span class="search-text"><span class="search-name">' + esc(r.name) + '</span>'
+          + '<span class="search-meta">' + esc(r.category) + (r.in_stock ? '' : ' &middot; <span class="search-out">Out of stock</span>') + '</span></span>'
+          + '<span class="search-price">' + esc(r.price) + '</span></a>';
+      }).join('')
+      + '<a class="search-all" href="' + esc(all) + '">See all ' + data.total + ' result' + (data.total === 1 ? '' : 's')
+      + ' for &ldquo;' + esc(q) + '&rdquo; &rarr;</a>';
+    }
+    active = -1;
+    open(true);
+  }
+  function search() {
+    var q = input.value.trim();
+    if (q === lastQ && !box.hidden) return;
+    lastQ = q;
+    if (ctrl) ctrl.abort();
+    if (q === '') { box.innerHTML = ''; open(false); return; }
+    ctrl = window.AbortController ? new AbortController() : null;
+    fetch(endpoint + '?q=' + encodeURIComponent(q), { signal: ctrl ? ctrl.signal : undefined, headers: { Accept: 'application/json' } })
+      .then(function (res) { return res.json(); })
+      .then(function (data) { if (input.value.trim() === q) render(q, data); })
+      .catch(function () { /* aborted by a newer search, or offline: keep the old list */ });
+  }
+
+  input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(search, 200); });
+  input.addEventListener('focus', function () { if (input.value.trim() !== '' && box.innerHTML) open(true); });
+  input.addEventListener('keydown', function (ev) {
+    if (ev.key === 'ArrowDown') { ev.preventDefault(); if (box.hidden) search(); else highlight(active + 1); }
+    else if (ev.key === 'ArrowUp') { ev.preventDefault(); highlight(active - 1); }
+    else if (ev.key === 'Escape') { open(false); }
+    else if (ev.key === 'Enter' && active >= 0 && !box.hidden) { ev.preventDefault(); window.location = items()[active].href; }
+  });
+  document.addEventListener('click', function (ev) { if (!form.contains(ev.target)) open(false); });
+});
+
 // Live image preview for <input type="file" data-preview="#imgId">
 document.querySelectorAll('input[data-preview]').forEach(function (input) {
   input.addEventListener('change', function () {

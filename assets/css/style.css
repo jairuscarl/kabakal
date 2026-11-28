@@ -76,6 +76,20 @@ img, video { max-width: 100%; display: block; }
 .site-header .nav-search button { position: absolute; top: 50%; right: 5px; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 50%;
   display: grid; place-items: center; background: var(--orange); color: #000; cursor: pointer; }
 .site-header .nav-search button:hover { background: var(--orange-dark); }
+/* Live search results dropping down under the header search box (main.js, search_suggest.php) */
+.search-results { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 60; min-width: min(360px, 92vw);
+  max-height: min(440px, 70vh); overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .45); padding: 6px; }
+.search-item { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 8px; color: var(--white); }
+.search-item:hover, .search-item.active { background: var(--panel-2); text-decoration: none; }
+.search-item img { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; flex: none; background: #101010; }
+.search-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.search-name { font-weight: 600; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.search-meta { color: var(--muted); font-size: .82rem; }
+.search-out { color: var(--red); }
+.search-price { color: var(--orange); font-weight: 700; white-space: nowrap; }
+.search-all { display: block; padding: 10px 8px 6px; margin-top: 4px; border-top: 1px solid var(--line); font-weight: 600; font-size: .9rem; }
+.search-empty { margin: 0; padding: 12px 10px; color: var(--muted); }
 
 .site-header .nav-cart { grid-area: 1 / 4; justify-self: end; }
 /* Mail (inbox) + cart icons stay side by side, also on phones where .nav-right is display:contents */

@@ -59,9 +59,12 @@ $nav_icon = function ($name) {
       <?php endif; ?>
     </nav>
     <?php /* Header search: always lands on the product list; keeps the typed word when already there. */ ?>
-    <form class="nav-search" action="<?= url('products.php') ?>" method="get" role="search">
+    <?php /* Live results drop down under the box while typing (main.js + search_suggest.php); Enter still opens the full list. */ ?>
+    <form class="nav-search" action="<?= url('products.php') ?>" method="get" role="search" data-suggest="<?= url('search_suggest.php') ?>">
       <label class="sr-only" for="nav-search">Search products</label>
-      <input type="search" id="nav-search" name="q" value="<?= $current === 'products.php' ? e(trim($_GET['q'] ?? '')) : '' ?>" placeholder="Search equipment...">
+      <input type="search" id="nav-search" name="q" value="<?= $current === 'products.php' ? e(trim($_GET['q'] ?? '')) : '' ?>" placeholder="Search equipment..."
+             autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="nav-search-results">
+      <div class="search-results" id="nav-search-results" role="listbox" aria-label="Search results" hidden></div>
       <button type="submit" aria-label="Search">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       </button>
