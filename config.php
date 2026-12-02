@@ -19,7 +19,13 @@ define('BASE_URL', '');
 
 // ---- Other settings ----
 define('ROOT_PATH', __DIR__);                  // absolute folder path of the project
-define('DEBUG', true);                         // set to false on the live site (hides error details)
+// DEBUG shows PHP error details and the local "your code is 1234" test mode on verify.php.
+// It switches itself on only when the site runs on this computer (localhost), so it can never be
+// left on by accident on the live site. Both the address typed in the browser AND the visitor's own
+// network address must be this computer: a visitor elsewhere cannot fake the second one.
+define('DEBUG', PHP_SAPI === 'cli' || (
+    in_array($_SERVER['SERVER_NAME'] ?? '', ['localhost', '127.0.0.1', '::1'], true) &&
+    in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)));
 define('MAX_IMAGE_SIZE', 3 * 1024 * 1024);     // 3 MB per image
 define('MAX_VIDEO_SIZE', 50 * 1024 * 1024);    // 50 MB per promo video
 date_default_timezone_set('Asia/Manila');

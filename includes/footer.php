@@ -43,13 +43,26 @@ $tel = fn($n) => 'tel:' . preg_replace('/[^0-9+]/', '', $n);
     <div>
       <h3>Shop</h3>
       <ul class="footer-list">
-        <li><?= $ficon('bag') ?><a href="<?= url('products.php') ?>">All products</a></li>
-        <li><?= $ficon('cart') ?><a href="<?= url('cart.php') ?>">My cart</a></li>
+        <li><a href="<?= url('products.php') ?>">All equipment</a></li>
+        <li><a href="<?= url('reviews.php') ?>">Customer reviews</a></li>
+        <li><a href="<?= url('cart.php') ?>">My cart</a></li>
+        <li><a href="<?= url(is_logged_in() ? 'my_account.php' : 'login.php') ?>"><?= is_logged_in() ? 'My account' : 'Log in' ?></a></li>
       </ul>
-      <!--<a href="<?= url('admin/login.php') ?>">Staff login</a> -->
+    </div>
+    <div>
+      <h3>Help</h3>
+      <ul class="footer-list">
+        <li><a href="<?= url('terms.php#delivery') ?>">Delivery and pickup</a></li>
+        <li><a href="<?= url('terms.php#warranty') ?>">Warranty</a></li>
+        <li><a href="<?= url('terms.php') ?>">Terms and Conditions</a></li>
+        <li><a href="<?= url('privacy.php') ?>">Privacy Policy</a></li>
+      </ul>
     </div>
   </div>
-  <div class="copy">&copy; <?= date('Y') ?> <?= e(setting('shop_name')) ?>. All rights reserved.</div>
+  <div class="container copy">
+    <span>&copy; <?= date('Y') ?> <?= e(setting('shop_name')) ?></span>
+    <span><a href="<?= url('terms.php') ?>">Terms</a> &nbsp;&middot;&nbsp; <a href="<?= url('privacy.php') ?>">Privacy</a></span>
+  </div>
 </footer>
 <script src="<?= asset('assets/js/main.js') ?>"></script>
 </body>

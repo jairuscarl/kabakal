@@ -29,6 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif (strlen($pass) > 72)                      $errors['password'] = 'Password is too long (72 characters max).';
     if ($pass2 === '')                               $errors['password2'] = 'This field is required.';
     elseif ($pass !== $pass2)                        $errors['password2'] = 'Passwords do not match.';
+    if (empty($_POST['agree']))                      $errors['agree'] = 'Please agree to the Terms and Privacy Policy to create an account.';
     if (!isset($errors['email'])) {
         $st = $pdo->prepare('SELECT 1 FROM customer WHERE email = ?'); $st->execute([$f['email']]);
         if ($st->fetch()) $errors['email'] = 'That email is already registered. Try logging in.';
@@ -36,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$errors) {
         $old = $_SESSION['pending_reg'] ?? null;
-        $_SESSION['pending_reg'] = $f + ['pass_hash' => password_hash($pass, PASSWORD_DEFAULT)];
+        $_SESSION['pending_reg'] = $f + ['pass_hash' => password_hash($pass, PASSWORD_DEFAULT), 'agreed_at' => date('Y-m-d H:i:s')];
         // Same email again within a minute (e.g. pressed back and resubmitted): keep the code already sent.
         if ($old && strcasecmp($old['email'], $f['email']) === 0 && !empty($old['code_hash'])
             && time() - $old['sent_at'] < OTP_RESEND_GAP && time() < $old['expires']) {
@@ -73,6 +74,9 @@ require __DIR__ . '/includes/header.php';
     <div class="form-group"><label for="address">Delivery address</label><input type="text" id="address" name="address" value="<?= e($f['address']) ?>" maxlength="255" autocomplete="street-address"><?= field_error($errors, 'address') ?></div>
     <?= pw_field('password', 'password', 'Password *', 'minlength="8" maxlength="72" autocomplete="new-password" required', field_error($errors, 'password')) ?>
     <?= pw_field('password2', 'password2', 'Confirm password *', 'minlength="8" maxlength="72" autocomplete="new-password" required data-match="password"', field_error($errors, 'password2') . '<p class="pw-match" aria-live="polite" hidden></p>') ?>
+    <label class="agree"><input type="checkbox" name="agree" value="1" required>
+      <span>I agree to the <a href="<?= url('terms.php') ?>" target="_blank">Terms and Conditions</a> and <a href="<?= url('privacy.php') ?>" target="_blank">Privacy Policy</a>. <span class="req">*</span></span></label>
+    <?= field_error($errors, 'agree') ?>
     <button class="btn btn-block" type="submit">Register</button>
   </form>
   <p class="muted">Already have an account? <a href="<?= url('login.php') ?>">Log in</a></p>

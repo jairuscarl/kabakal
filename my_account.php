@@ -130,7 +130,7 @@ require __DIR__ . '/includes/header.php';
         <legend>Appearance</legend>
         <?php foreach (['dark' => 'Dark mode', 'light' => 'Light mode'] as $key => $label): ?>
           <label class="theme-option">
-            <input type="radio" name="theme" value="<?= $key ?>" <?= ($me['theme'] ?? 'dark') === $key ? 'checked' : '' ?>>
+            <input type="radio" name="theme" value="<?= $key ?>" <?= ($me['theme'] ?? 'light') === $key ? 'checked' : '' ?>>
             <span class="theme-swatch theme-swatch-<?= $key ?>" aria-hidden="true"><i></i><i></i><i></i></span>
             <span><?= $label ?></span>
           </label>

@@ -1,5 +1,9 @@
-uploads/
-assets/videos/
+# Uploaded files stay out of git, but the .htaccess that stops scripts from running in these
+# folders MUST be deployed with the site.
+uploads/*
+!uploads/.htaccess
+assets/videos/*
+!assets/videos/.htaccess
 
 /Portfolio/
 

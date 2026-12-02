@@ -29,12 +29,14 @@ then restart Apache. (Videos are limited to 50 MB in `config.php`.)
 3. **Edit `config.php`** (the only file you change):
    - `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS` = the values from your hosting panel
    - `BASE_URL` = `''` if the site is at the domain root (e.g. https://yourshop.com), or `'/foldername'` if it is in a sub-folder
-   - `DEBUG` = `false`
-4. **Upload** all files (File Manager or FTP) into `public_html` (or the sub-folder).
+   - `DEBUG` needs no change: it turns itself off on the live site (it is only on for `localhost`).
+   - **Email (verification codes):** copy `config.local.example.php` to `config.local.php` and fill in the SMTP login (for Gmail: an App password). Without it, new customers cannot register on the live site.
+4. **Upload** all files (File Manager or FTP) into `public_html` (or the sub-folder). Include the `.htaccess` files: the one in the main folder keeps `database.sql`, `config.php`, `.git` and the docs private, and the ones in `uploads/` and `assets/videos/` stop uploaded files from running as scripts. Do not upload the `.git` folder.
 5. **Permissions:** make sure `uploads/` (and its sub-folders) and `assets/videos/` are writable (usually 755; use 775 if uploads fail).
 6. **Check PHP:** PHP 8.0+ with the `pdo_mysql` and `fileinfo` extensions (on by default on most hosts). Raise `upload_max_filesize` / `post_max_size` in the hosting panel's PHP settings if you upload videos.
 7. **Turn on HTTPS** (free SSL in most panels).
-8. Log in to `/admin/login.php`, **change the default password**, then set GCash details and add products, photos and videos.
+8. Log in to `/admin/login.php`, **change the default password** (the dashboard warns until you do), then set GCash details and add products, photos and videos.
+9. **Legal pages:** read `terms.php` (Terms and Conditions) and `privacy.php` (Privacy Policy) and have them checked by a lawyer. Shop name, address and contact details in them come from Admin > Settings. Customers must tick "I agree" to both when they register and when they order.
 
 ## Folder guide
 ```

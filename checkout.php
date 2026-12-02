@@ -22,6 +22,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash('error', 'Please enter a complete delivery address (10 to 255 characters).');
     } elseif (!isset($methods[$method])) {
         flash('error', 'Please choose how you want to pay.');
+    } elseif (empty($_POST['agree'])) {
+        flash('error', 'Please agree to the Terms and Privacy Policy to place your order.');
     } else {
         $pdo->beginTransaction();
         try {
@@ -88,7 +90,8 @@ require __DIR__ . '/includes/header.php';
     <form method="post" class="form-box form-wide">
       <?= csrf_field() ?>
       <div class="form-group"><label for="addr">Delivery address</label>
-        <textarea id="addr" name="shipping_address" required><?= e($address) ?></textarea></div>
+        <textarea id="addr" name="shipping_address" required><?= e($address) ?></textarea>
+        <p class="help">Picking up at the shop instead? Enter your address anyway and tell us in a message after ordering.</p></div>
       <fieldset class="pay-methods">
         <legend>Payment method</legend>
         <label class="pay-option">
@@ -100,12 +103,15 @@ require __DIR__ . '/includes/header.php';
           <span><strong>Cash on Delivery</strong><small>Pay in cash to the rider when your order arrives.</small></span>
         </label>
       </fieldset>
+      <label class="agree"><input type="checkbox" name="agree" value="1" required>
+        <span>I agree to the <a href="<?= url('terms.php') ?>" target="_blank">Terms and Conditions</a> (all sales final; warranty against factory defects) and the <a href="<?= url('privacy.php') ?>" target="_blank">Privacy Policy</a>.</span></label>
       <button class="btn" type="submit">Place order</button>
     </form>
   </div>
   <aside class="summary">
     <h3>Order summary</h3>
-    <div class="row total"><span>Total to pay</span><span><?= peso($total) ?></span></div>
+    <div class="row total"><span>Items total</span><span><?= peso($total) ?></span></div>
+    <p class="summary-note"><b>Delivery fee not included.</b> We message you with the fee for your address after you order, or you can pick up at our Caloocan shop. <a href="<?= url('terms.php#delivery') ?>">Delivery terms</a></p>
   </aside>
 </div>
 <?php require __DIR__ . '/includes/footer.php'; ?>

@@ -75,6 +75,10 @@ $page_title = 'Dashboard';
 require __DIR__ . '/_header.php';
 ?>
 <div class="page-head"><h1>Dashboard</h1><?= export_buttons('sales') ?></div>
+<?php if (!empty($_SESSION['admin_default_pw'])): ?>
+  <div class="alert alert-error"><b>You are still using the default password.</b> Anyone who has read the setup guide can log in as you.
+    <a href="<?= url('admin/account.php') ?>">Change it now</a>, before the site goes live.</div>
+<?php endif; ?>
 <?php /* Summary band: money first (largest), then the counts. Counts that need someone to act
          (payments to check, items out of stock) link to that page and are flagged when not zero. */
 $attention = ['Pending verification' => 'admin/payments.php', 'Out of stock items' => 'admin/inventory.php'];

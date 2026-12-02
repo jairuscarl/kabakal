@@ -46,7 +46,8 @@ CREATE TABLE customer (
   password     VARCHAR(255) NOT NULL,  -- store a hash
   address      VARCHAR(255) NULL,
   avatar_url   VARCHAR(255) NULL,      -- ADDED: profile picture (uploads/avatars/...)
-  theme        ENUM('dark','light') NOT NULL DEFAULT 'dark',  -- ADDED: light / dark mode (My Account > Preferences)
+  theme        ENUM('dark','light') NOT NULL DEFAULT 'light', -- ADDED: light / dark mode (My Account > Preferences)
+  terms_accepted_at DATETIME NULL,     -- ADDED: when the customer agreed to the Terms + Privacy Policy (register.php)
   created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (customer_id),
   UNIQUE KEY uq_customer_email (email)

@@ -23,16 +23,16 @@ $slides = array_merge([['media_type' => 'image', 'src' => product_image($p['imag
 $page_title = $p['name'];
 require __DIR__ . '/includes/header.php';
 ?>
-<p><a href="<?= url('products.php') ?>">&larr; Back to products</a></p>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="<?= url('products.php') ?>">Products</a> /
+  <a href="<?= url('products.php?category=' . (int)$p['category_id']) ?>"><?= e($p['category_name']) ?></a></nav>
 <div class="detail">
   <div class="gallery" data-gallery>
     <div class="gallery-stage">
       <div class="gallery-track">
         <?php foreach ($slides as $i => $s): ?>
         <div class="gallery-slide" aria-hidden="<?= $i ? 'true' : 'false' ?>">
-          <?php if ($s['media_type'] === 'video'): /* controls are switched on in fullscreen (assets/js/main.js) */ ?>
-            <video src="<?= e($s['src']) ?>#t=0.1" playsinline preload="metadata"></video>
-            <button type="button" class="gallery-play" data-fullscreen aria-label="Play video in fullscreen">&#9654;</button>
+          <?php if ($s['media_type'] === 'video'): /* plays by itself, muted; the controls turn the sound on (main.js pauses it when you slide away) */ ?>
+            <video src="<?= e($s['src']) ?>" controls muted autoplay loop playsinline preload="metadata"></video>
           <?php else: ?>
             <img src="<?= e($s['src']) ?>" alt="<?= e($p['name']) ?> — photo <?= $i + 1 ?>" data-fullscreen>
           <?php endif; ?>
@@ -63,22 +63,33 @@ require __DIR__ . '/includes/header.php';
     </div>
     <?php endif; ?>
   </div>
-  <div>
+  <div class="buy-box">
     <span class="card-cat"><?= e($p['category_name']) ?></span>
     <h1><?= e($p['name']) ?></h1>
     <div class="price"><?= peso($p['price']) ?></div>
-    <p><?= $p['stock_quantity'] > 0
-        ? badge('available') . ' <span class="muted">' . (int)$p['stock_quantity'] . ' in stock</span>'
-        : badge('out of stock') ?></p>
-    <p><?= nl2br(e($p['description'] ?: 'Contact the shop for more details about this item.')) ?></p>
+    <?php if ($p['stock_quantity'] > 0): ?>
+      <span class="stock"><?= (int)$p['stock_quantity'] ?> in stock</span>
+    <?php else: ?>
+      <span class="stock stock-out">Out of stock</span>
+    <?php endif; ?>
+    <p class="desc"><?= nl2br(e($p['description'] ?: 'Contact the shop for more details about this item.')) ?></p>
 
     <?php if ($p['stock_quantity'] > 0): ?>
       <?= buy_buttons($p, true) ?>
     <?php else: ?>
-      <p class="muted">This item is currently out of stock.</p>
+      <p class="muted">This item is out of stock right now. Message the shop to ask when it is back.</p>
     <?php endif; ?>
     <?php $ask = 'messages.php?product=' . (int)$p['equipment_id']; ?>
-    <p><a class="btn btn-outline btn-sm" href="<?= url(is_logged_in() ? $ask : 'login.php?next=' . urlencode($ask)) ?>">&#9993; Ask the shop about this product</a></p>
+    <?php /* What happens after you buy: the same rules as terms.php */ ?>
+    <ul class="buy-notes">
+      <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+        <span><b>Delivery fee is quoted after you order.</b> We deliver anywhere in the Philippines, or pick it up at our Caloocan shop.</span></li>
+      <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span><b>GCash or cash on delivery.</b></span></li>
+      <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span><b>Warranty against factory defects:</b> 7 days from delivery unless a longer warranty is stated above. <a href="<?= url('terms.php#warranty') ?>">Warranty terms</a></span></li>
+    </ul>
+    <p><a class="btn btn-outline btn-sm" href="<?= url(is_logged_in() ? $ask : 'login.php?next=' . urlencode($ask)) ?>">Ask the shop about this product</a></p>
   </div>
 </div>
 <h2>Customer reviews</h2>
@@ -103,9 +114,7 @@ require __DIR__ . '/includes/header.php';
   </div>
 <?php endif; ?>
 
-<?php if (!$reviews): ?>
-  <p class="empty">No reviews yet. Be the first to tell us how this equipment is holding up!</p>
-<?php else: ?>
+<?php if ($reviews): /* none yet: the summary bar above already says so */ ?>
   <div class="review-list">
     <?php foreach ($reviews as $r): ?>
       <?= review_card($r, $replies, false) ?>

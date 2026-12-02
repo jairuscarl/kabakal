@@ -10,6 +10,30 @@ require_once __DIR__ . '/../config.php';
 ini_set('display_errors', DEBUG ? '1' : '0');
 error_reporting(E_ALL);
 
+// ---------- Browser security headers (every PHP page) ----------
+// CSP: only this site's own files, plus what the shop really uses: Google Fonts, and Facebook for the
+// promo videos on the home page (and their previews in Admin > Promo Videos). Inline <script>/<style>
+// are still allowed because a few small ones are used; everything else from other sites is blocked,
+// and no other site may show these pages inside a frame (clickjacking).
+if (!headers_sent()) {
+    $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+    header("Content-Security-Policy: default-src 'self'; "
+         . "script-src 'self' 'unsafe-inline' https://connect.facebook.net; "
+         . "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+         . "font-src 'self' https://fonts.gstatic.com; "
+         . "img-src 'self' data: blob: https://*.facebook.com https://*.fbcdn.net; "
+         . "media-src 'self' blob:; "
+         . "frame-src https://www.facebook.com https://web.facebook.com https://*.facebook.com; "
+         . "connect-src 'self' https://*.facebook.com; "
+         . "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+         . ($https ? '; upgrade-insecure-requests' : ''));
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: SAMEORIGIN');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
+    if ($https) header('Strict-Transport-Security: max-age=31536000');   // browsers stay on HTTPS once they saw it
+}
+
 // Session cookie: not readable by JavaScript, not sent on cross-site posts, HTTPS-only when
 // the live site runs on HTTPS. use_strict_mode refuses session ids the server never issued.
 ini_set('session.use_strict_mode', '1');
@@ -93,7 +117,27 @@ try {
     $has_theme = $pdo->query("SELECT COUNT(*) FROM information_schema.COLUMNS
                               WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'customer'
                                 AND COLUMN_NAME = 'theme'")->fetchColumn();
-    if (!$has_theme) $pdo->exec("ALTER TABLE customer ADD COLUMN theme ENUM('dark','light') NOT NULL DEFAULT 'dark' AFTER avatar_url");
+    if (!$has_theme) $pdo->exec("ALTER TABLE customer ADD COLUMN theme ENUM('dark','light') NOT NULL DEFAULT 'light' AFTER avatar_url");
+} catch (PDOException $e) { /* ignored on purpose: the check simply runs again on the next request */ }
+
+// Shop redesign (Dec 2026): light is the new default look. Accounts saved before then only had
+// 'dark' because it was the old default, so they move to light once; the column default changes
+// at the same time, which is what stops this from running again. Dark stays a choice in My Account.
+try {
+    $theme_default = $pdo->query("SELECT COLUMN_DEFAULT FROM information_schema.COLUMNS
+                                  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'customer' AND COLUMN_NAME = 'theme'")->fetchColumn();
+    if ($theme_default !== false && trim((string)$theme_default, "'") === 'dark') {
+        $pdo->exec("UPDATE customer SET theme = 'light'");
+        $pdo->exec("ALTER TABLE customer ALTER COLUMN theme SET DEFAULT 'light'");
+    }
+} catch (PDOException $e) { /* ignored on purpose: the check simply runs again on the next request */ }
+
+// When a customer agreed to the Terms and Privacy Policy (ticked on register.php).
+try {
+    $has_terms = $pdo->query("SELECT COUNT(*) FROM information_schema.COLUMNS
+                              WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'customer'
+                                AND COLUMN_NAME = 'terms_accepted_at'")->fetchColumn();
+    if (!$has_terms) $pdo->exec('ALTER TABLE customer ADD COLUMN terms_accepted_at DATETIME NULL AFTER theme');
 } catch (PDOException $e) { /* ignored on purpose: the check simply runs again on the next request */ }
 
 // "In transit" order status (between Shipped and Delivered)
@@ -470,9 +514,12 @@ function facebook_clean_url($u) {
 function is_embeddable_facebook_url($u) { return (bool)preg_match('#/(videos|reel|watch)/|/(video|permalink)\.php#i', (string)$u); }
 
 /** URL for Facebook's video player iframe. */
-function facebook_embed_src($u) {
-    return 'https://www.facebook.com/plugins/video.php?show_text=false&href='
-         . urlencode(facebook_clean_url(facebook_canonical_url($u)));
+function facebook_embed_src($u, $autoplay = false) {
+    // $autoplay: start playing on its own, muted (browsers only allow silent autoplay);
+    // the player's speaker button turns the sound on.
+    return 'https://www.facebook.com/plugins/video.php?show_text=false'
+         . ($autoplay ? '&autoplay=true&mute=1' : '')
+         . '&href=' . urlencode(facebook_clean_url(facebook_canonical_url($u)));
 }
 
 // ---------- Shopping cart ----------

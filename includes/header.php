@@ -4,12 +4,12 @@ $shop_name = setting('shop_name', 'Kabakal Fitness Equipment');
 $cart_total = cart_count();
 $unread = unread_count();
 $me_avatar = null;
-$site_theme = 'dark';   // guests always get the dark shop; customers pick in My Account > Preferences
+$site_theme = 'light';  // guests get the light shop; customers can pick dark in My Account > Preferences
 if (is_logged_in()) {
     $st = $pdo->prepare('SELECT avatar_url, theme FROM customer WHERE customer_id = ?'); $st->execute([$_SESSION['customer_id']]);
     $me_row = $st->fetch() ?: [];
     $me_avatar = ($me_row['avatar_url'] ?? null) ?: null;
-    $site_theme = ($me_row['theme'] ?? '') === 'light' ? 'light' : 'dark';
+    $site_theme = ($me_row['theme'] ?? '') === 'dark' ? 'dark' : 'light';
 }
 $me_name = is_logged_in() ? (trim((string)($_SESSION['customer_name'] ?? '')) ?: 'Customer') : '';
 $current = basename($_SERVER['SCRIPT_NAME']);
@@ -26,18 +26,16 @@ $nav_icon = function ($name) {
          . 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $paths[$name] . '</svg>';
 };
 ?><!DOCTYPE html>
-<html lang="en"<?= $site_theme === 'light' ? ' class="theme-light"' : '' ?>>
+<html lang="en"<?= $site_theme === 'dark' ? ' class="theme-dark"' : '' ?>>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e(($page_title ?? 'Home') . ' | ' . $shop_name) ?></title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+  <meta name="description" content="<?= e(setting('shop_about') ?: 'Boxing gear, gym equipment and machines.') ?>">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="<?= url('assets/images/favicon.png') ?>">
   <link rel="stylesheet" href="<?= asset('assets/css/style.css') ?>">
-  <?php /* Animations: elements marked data-reveal fade up as they scroll into view (main.js). Only turned on
-     when the browser can detect that; set in <head> so nothing flashes. */ ?>
-  <script>if ('IntersectionObserver' in window) document.documentElement.classList.add('reveal');</script>
 </head>
 <body<?= !empty($body_class) ? ' class="' . e($body_class) . '"' : '' ?>>
 <header class="site-header">

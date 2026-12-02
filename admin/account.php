@@ -11,6 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif ($new !== ($_POST['new_password2'] ?? '')) flash('error', 'New passwords do not match.');
     else {
         $pdo->prepare('UPDATE admin SET password = ? WHERE admin_id = ?')->execute([password_hash($new, PASSWORD_DEFAULT), $_SESSION['admin_id']]);
+        $_SESSION['admin_default_pw'] = hash_equals('password', (string)$new);   // dashboard warning (admin/index.php)
         flash('success', 'Password changed.');
     }
     redirect('admin/account.php');

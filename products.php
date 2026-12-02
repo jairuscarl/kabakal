@@ -27,7 +27,15 @@ $link = function (array $over) use ($cat_id, $q, $avail) {
 
 require __DIR__ . '/includes/header.php';
 ?>
-<h1>Products</h1>
+<?php $cat_name = '';
+foreach ($categories as $c) { if ((int)$c['category_id'] === $cat_id) $cat_name = $c['name']; } ?>
+<div class="section-head list-head">
+  <div>
+    <h1><?= $q !== '' ? 'Results for &ldquo;' . e($q) . '&rdquo;' : e($cat_name ?: 'All equipment') ?></h1>
+    <p><?= count($products) ?> product<?= count($products) === 1 ? '' : 's' ?><?= $q !== '' && $cat_name ? ' in ' . e($cat_name) : '' ?></p>
+  </div>
+  <?php if ($q !== ''): ?><a href="<?= $link(['q' => '']) ?>">Clear search</a><?php endif; ?>
+</div>
 <div class="chips">
   <a class="chip <?= !$cat_id ? 'active' : '' ?>" href="<?= $link(['category' => 0]) ?>">All</a>
   <?php foreach ($categories as $c): ?>
@@ -36,8 +44,12 @@ require __DIR__ . '/includes/header.php';
   <a class="chip chip-toggle <?= $avail ? 'active' : '' ?>" href="<?= $link(['available' => $avail ? 0 : 1]) ?>" aria-pressed="<?= $avail ? 'true' : 'false' ?>"><?= $avail ? '&#10003; ' : '' ?>Available only</a>
 </div>
 <?php if (!$products): ?>
-  <p class="empty">No products found. Try another category or search word<?= $avail ? ', or show out-of-stock items too' : '' ?>.</p>
+  <div class="empty-state">
+    <h2>No products match</h2>
+    <p>Try another category or search word<?= $avail ? ', or show out-of-stock items too' : '' ?>.</p>
+    <a class="btn btn-outline" href="<?= e(url('products.php')) ?>">Show all equipment</a>
+  </div>
 <?php else: ?>
-  <div class="grid" data-reveal><?php foreach ($products as $p) product_card($p); ?></div>
+  <div class="grid"><?php foreach ($products as $p) product_card($p); ?></div>
 <?php endif; ?>
 <?php require __DIR__ . '/includes/footer.php'; ?>

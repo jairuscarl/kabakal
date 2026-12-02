@@ -131,6 +131,10 @@ document.querySelectorAll('.pw-toggle').forEach(function (btn) {
 // match. The server checks everything again, so this is only for quick feedback.
 document.querySelectorAll('form.js-validate').forEach(function (form) {
   function errorEl(input) {
+    if (input.type === 'checkbox') {             // tick boxes: the message slot right after the label
+      var label = input.closest('label'), next = label && label.nextElementSibling;
+      return next && next.classList.contains('field-error') ? next : null;
+    }
     var group = input.closest('.form-group');
     var el = group && group.querySelector('.field-error');
     if (!el && group) {                       // field had no server-rendered slot: add one
@@ -142,6 +146,7 @@ document.querySelectorAll('form.js-validate').forEach(function (form) {
     return el;
   }
   function message(input) {
+    if (input.type === 'checkbox') return input.required && !input.checked ? 'Please tick this box to continue.' : '';
     var v = input.value.trim();
     if (input.required && v === '') return 'This field is required.';
     if (v === '') return '';
@@ -290,7 +295,8 @@ document.querySelectorAll('button[data-wait]').forEach(function (btn) {
 })();
 
 // Product gallery slider (product.php): prev/next buttons, thumbnails, arrow keys
-// and swipe. A playing video is paused when you slide away from it.
+// and swipe. Videos play by themselves, muted, with their controls showing (tap the speaker for
+// sound); the one you slide away from pauses and the one you slide to plays.
 // Fullscreen: clicking a photo, a video's play button or the expand icon shows the whole
 // gallery fullscreen (arrows, swipe and keys still work); Esc or the X closes it.
 document.querySelectorAll('[data-gallery]').forEach(function (g) {
@@ -307,12 +313,31 @@ document.querySelectorAll('[data-gallery]').forEach(function (g) {
     slides.forEach(function (s, n) {
       s.setAttribute('aria-hidden', n !== cur);
       var v = s.querySelector('video');
-      if (v && n !== cur) v.pause();
+      if (!v) return;
+      if (n !== cur) v.pause();
+      else { var pl = v.play(); if (pl && pl.catch) pl.catch(function () {}); }
     });
     thumbs.forEach(function (t, n) { t.classList.toggle('active', n === cur); });
     if (thumbs[cur]) thumbs[cur].scrollIntoView({ block: 'nearest', inline: 'nearest' });
     if (count) count.textContent = (cur + 1) + ' / ' + slides.length;
   }
+
+  // Only the slide on show plays: a video further along waits (pause() also cancels its autoplay)
+  slides.forEach(function (s, n) { var v = s.querySelector('video'); if (v && n !== cur) v.pause(); });
+  // A browser refuses play() while the tab is in the background; start the video on show once the
+  // tab is visible again (only if the visitor has not paused it on purpose).
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    var v = slides[cur] && slides[cur].querySelector('video');
+    if (v && v.paused && !v.dataset.userPaused) { var pl = v.play(); if (pl && pl.catch) pl.catch(function () {}); }
+  });
+  slides.forEach(function (s) {
+    var v = s.querySelector('video');
+    if (!v) return;
+    // remember a pause the visitor made with the controls (not one from sliding away or a hidden tab)
+    v.addEventListener('pause', function () { if (!document.hidden && s.getAttribute('aria-hidden') === 'false') v.dataset.userPaused = '1'; });
+    v.addEventListener('play', function () { delete v.dataset.userPaused; });
+  });
 
   // ---- Fullscreen ----
   // Uses the browser's real fullscreen when it has one; otherwise (e.g. iPhone) the stage is
@@ -321,10 +346,7 @@ document.querySelectorAll('[data-gallery]').forEach(function (g) {
   function setOpen(open) {
     stage.classList.toggle('is-fullscreen', open);
     document.body.classList.toggle('lightbox-open', open);  // stops the page scrolling behind it
-    slides.forEach(function (s) {
-      var v = s.querySelector('video');
-      if (v) { v.controls = open; if (!open) v.pause(); }
-    });
+    // videos keep playing (and keep their controls) when the fullscreen view opens or closes
   }
   function enter(playVideo) {
     if (!isOpen()) {
@@ -667,4 +689,36 @@ document.querySelectorAll('.perf-donut').forEach(function (chart) {
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeAll(); });
   window.addEventListener('scroll', function () { closeAll(); }, true);
   window.addEventListener('resize', function () { closeAll(); });
+})();
+
+// Home page promo videos from Facebook (index.php .fb-video): load Facebook's embed script, which
+// draws each player. A browser only lets a video start by itself when it has no sound, so every
+// player is muted first and then started; its speaker button turns the sound on. If the script
+// is blocked, the "Watch it on Facebook" link under each video still works.
+(function () {
+  var boxes = document.querySelectorAll('.fb-video');
+  if (!boxes.length) return;
+  // the player is drawn at a fixed pixel width: give it the width of its card
+  boxes.forEach(function (b) { b.setAttribute('data-width', Math.max(220, Math.round(b.parentNode.getBoundingClientRect().width))); });
+  window.fbAsyncInit = function () {
+    FB.init({ xfbml: true, version: 'v21.0' });
+    FB.Event.subscribe('xfbml.ready', function (msg) {
+      if (msg.type !== 'video' || !msg.instance) return;
+      var p = msg.instance;
+      (window.kbFbPlayers = window.kbFbPlayers || []).push(p);   // handy when checking the players in the console
+      try { p.mute(); p.play(); } catch (e) {}
+      // loop: start again from the beginning when it ends (a short reel would otherwise stop after a few seconds)
+      p.subscribe('finishedPlaying', function () { try { p.seek(0); p.play(); } catch (e) {} });
+      // started while the tab was in the background (refused by the browser): start it when the tab shows
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) return;
+        try { if (p.getCurrentPosition() < 1) p.play(); } catch (e) {}
+      });
+    });
+  };
+  var root = document.getElementById('fb-root') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'fb-root' }));
+  var s = document.createElement('script');
+  s.async = true; s.defer = true; s.crossOrigin = 'anonymous';
+  s.src = 'https://connect.facebook.net/en_US/sdk.js';
+  root.parentNode.insertBefore(s, root.nextSibling);
 })();

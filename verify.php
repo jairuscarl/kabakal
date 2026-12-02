@@ -43,8 +43,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Code is right: create the account now.
         $full_name = trim($p['first_name'] . ' ' . $p['last_name']);
         try {
-            $pdo->prepare('INSERT INTO customer (first_name, last_name, full_name, email, phone, password, address) VALUES (?, ?, ?, ?, ?, ?, ?)')
-                ->execute([$p['first_name'], $p['last_name'], $full_name, $p['email'], $p['phone'] ?: null, $p['pass_hash'], $p['address'] ?: null]);
+            $pdo->prepare('INSERT INTO customer (first_name, last_name, full_name, email, phone, password, address, terms_accepted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+                ->execute([$p['first_name'], $p['last_name'], $full_name, $p['email'], $p['phone'] ?: null, $p['pass_hash'], $p['address'] ?: null, $p['agreed_at'] ?? date('Y-m-d H:i:s')]);
         } catch (PDOException $ex) {
             if ($ex->getCode() !== '23000') throw $ex;          // 23000 = email registered meanwhile
             unset($_SESSION['pending_reg']);
