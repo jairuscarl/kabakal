@@ -97,8 +97,8 @@ require __DIR__ . '/_header.php';
   <?php foreach ($convs as $c): $cid = (int)$c['conversation_id']; ?>
   <tr class="conv-item<?= $c['admin_unread'] ? ' row-unread' : '' ?>">
     <td><div class="conv-who"><?= avatar_html($c['avatar_url'], $c['full_name'], 36) ?><span><?= e($c['full_name']) ?></span></div></td>
-    <td><?= e(conversation_topic($c)) ?></td>
-    <td><?php if ($c['admin_unread']): ?><span class="inbox-new">New</span><?php endif; ?><a class="conv-open" href="<?= url('admin/messages.php?id=' . $cid) ?>"><strong><?= e($c['subject']) ?></strong></a>
+    <td class="wrap"><?= e(conversation_topic($c)) ?></td>
+    <td class="wrap"><?php if ($c['admin_unread']): ?><span class="inbox-new">New</span><?php endif; ?><a class="conv-open" href="<?= url('admin/messages.php?id=' . $cid) ?>"><strong><?= e($c['subject']) ?></strong></a>
       <div class="muted conv-preview"><?= e(mb_strimwidth((string)$c['last_body'], 0, 90, '…')) ?></div></td>
     <td><?= e(date('M j, Y g:i A', strtotime($c['last_message_at']))) ?></td>
     <td><?= badge($c['status']) ?></td>

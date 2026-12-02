@@ -52,7 +52,7 @@ require __DIR__ . '/_header.php';
   <div>
     <div class="table-wrap"><table>
       <tr><th>Product</th><th>Qty</th><th>Unit price</th><th>Subtotal</th></tr>
-      <?php foreach ($items as $it): ?><tr><td><?= e($it['name']) ?></td><td><?= (int)$it['quantity'] ?></td><td><?= peso($it['unit_price']) ?></td><td><?= peso($it['subtotal']) ?></td></tr><?php endforeach; ?>
+      <?php foreach ($items as $it): ?><tr><td class="wrap"><?= e($it['name']) ?></td><td><?= (int)$it['quantity'] ?></td><td><?= peso($it['unit_price']) ?></td><td><?= peso($it['subtotal']) ?></td></tr><?php endforeach; ?>
       <tr><td colspan="3" class="right"><b>Total</b></td><td><b><?= peso($order['total_amount']) ?></b></td></tr>
     </table></div>
 

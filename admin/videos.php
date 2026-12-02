@@ -66,7 +66,7 @@ require __DIR__ . '/_header.php';
 <div class="table-wrap" style="margin-top:24px"><table>
   <tr><th>Title</th><th>Type</th><th>Visible</th><th>Added</th><th></th></tr>
   <?php foreach ($videos as $v): ?>
-  <tr><td><?= e($v['title']) ?></td><td><?= $v['source_type'] === 'facebook' ? 'Facebook link' : 'MP4 file' ?></td>
+  <tr><td class="wrap"><?= e($v['title']) ?></td><td><?= $v['source_type'] === 'facebook' ? 'Facebook link' : 'MP4 file' ?></td>
     <td><?= $v['is_visible'] ? badge('active') : badge('inactive') ?></td><td><?= e(date('M j, Y', strtotime($v['created_at']))) ?></td>
     <td class="actions">
       <form method="post" class="inline-form"><?= csrf_field() ?><input type="hidden" name="action" value="toggle"><input type="hidden" name="video_id" value="<?= (int)$v['video_id'] ?>">

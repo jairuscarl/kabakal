@@ -53,7 +53,7 @@ require __DIR__ . '/_header.php';
   <tr><th>Product</th><th>Category</th><th>Available</th><th>Reserved</th><th>Sold</th><th>Damaged</th><th>Date stock added</th><th>Status</th><th>Adjust stock</th></tr>
   <?php foreach ($rows as $r): ?>
   <tr>
-    <td><?= e($r['name']) ?></td><td><?= e($r['category_name']) ?></td>
+    <td class="wrap"><?= e($r['name']) ?></td><td><?= e($r['category_name']) ?></td>
     <td><b><?= (int)$r['available'] ?></b></td><td><?= (int)$r['reserved'] ?></td><td><?= (int)$r['sold'] ?></td><td><?= (int)$r['damaged'] ?></td>
     <td><?= $r['last_restocked_at'] ? e(date('M j, Y', strtotime($r['last_restocked_at']))) : '<span class="muted">Never</span>' ?></td>
     <td><?= $r['available'] > 0 ? badge('available') : badge('out of stock') ?></td>

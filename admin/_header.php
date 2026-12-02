@@ -7,13 +7,16 @@ $admin_name  = trim((string)($_SESSION['admin_name'] ?? ''));
 $admin_short = $admin_name === '' ? 'Admin' : implode(' ', array_filter(array_map('name_limit', preg_split('/\s+/', $admin_name))));
 $pending_proofs = (int)$pdo->query("SELECT COUNT(*) FROM payment WHERE payment_status = 'pending'")->fetchColumn();
 $unread_msgs = (int)$pdo->query('SELECT COUNT(*) FROM conversation WHERE admin_unread = 1')->fetchColumn();
-$menu = [
-    'index.php' => 'Dashboard', 'products.php' => 'Products', 'categories.php' => 'Categories',
-    'inventory.php' => 'Inventory', 'orders.php' => 'Orders', 'customers.php' => 'Customers',
-    'payments.php' => 'Payments', 'reviews.php' => 'Reviews', 'messages.php' => 'Messages', 'videos.php' => 'Promo Videos',
-    'account.php' => 'My Password',
+/* Menu, grouped by the job it belongs to. The group name is a small heading in the sidebar. */
+$menu_groups = [
+    ''              => ['index.php' => 'Dashboard'],
+    'Sales'         => ['orders.php' => 'Orders', 'payments.php' => 'Payments', 'customers.php' => 'Customers'],
+    'Catalog'       => ['products.php' => 'Products', 'categories.php' => 'Categories', 'inventory.php' => 'Inventory', 'videos.php' => 'Promo videos'],
+    'Customer care' => ['messages.php' => 'Messages', 'reviews.php' => 'Reviews'],
+    'Account'       => ['account.php' => 'My password'],
 ];
-if ($_SESSION['admin_role'] === 'admin') $menu['settings.php'] = 'Settings';
+if ($_SESSION['admin_role'] === 'admin') $menu_groups['Account']['settings.php'] = 'Settings';
+$menu = array_merge(...array_values($menu_groups));   // flat list: the page title fallback below uses it
 
 /* Line icons for the menu (24x24 outline drawings, coloured by the link text). */
 $nav_icons = [
@@ -40,7 +43,8 @@ $nav_icon = fn($key) => '<svg class="nav-icon" viewBox="0 0 24 24" width="18" he
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e(($page_title ?? 'Admin') . ' | Kabakal Admin') ?></title>
-  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="<?= url('assets/images/favicon.png') ?>">
   <link rel="stylesheet" href="<?= asset('assets/css/style.css') ?>">
   <link rel="stylesheet" href="<?= asset('assets/css/admin.css') ?>">
@@ -52,14 +56,22 @@ $nav_icon = fn($key) => '<svg class="nav-icon" viewBox="0 0 24 24" width="18" he
     <a class="brand brand-logo" href="<?= url('admin/index.php') ?>"><img src="<?= url('assets/images/logo.png') ?>" alt="Kabakal Fitness Equipment" width="720" height="229"><span class="admin-tag">ADMIN</span></a>
     <?= theme_toggle_button() ?>
     <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false">&#9776;</button>
-    <nav class="admin-nav">
-      <?php foreach ($menu as $file => $label): ?>
-        <a href="<?= url('admin/' . $file) ?>" class="<?= $current === $file ? 'active' : '' ?>"<?= $current === $file ? ' aria-current="page"' : '' ?>><?= $nav_icon($file) ?><span class="nav-label"><?= e($label) ?></span>
-          <?php if ($file === 'payments.php' && $pending_proofs): ?><span class="cart-badge"><?= $pending_proofs ?></span><?php endif; ?>
-          <?php if ($file === 'messages.php' && $unread_msgs): ?><span class="cart-badge"><?= $unread_msgs ?></span><?php endif; ?></a>
+    <nav class="admin-nav" aria-label="Admin menu">
+      <?php foreach ($menu_groups as $nav_group => $nav_items): ?>
+        <?php /* $nav_* names: this file runs inside every admin page, so it must not overwrite page variables like $items */ ?>
+        <?php if ($nav_group !== ''): ?><p class="nav-group"><?= e($nav_group) ?></p><?php endif; ?>
+        <?php foreach ($nav_items as $nav_file => $nav_label): ?>
+          <a href="<?= url('admin/' . $nav_file) ?>" class="<?= $current === $nav_file ? 'active' : '' ?>"<?= $current === $nav_file ? ' aria-current="page"' : '' ?>><?= $nav_icon($nav_file) ?><span class="nav-label"><?= e($nav_label) ?></span>
+            <?php if ($nav_file === 'payments.php' && $pending_proofs): ?><span class="cart-badge" title="<?= $pending_proofs ?> payment proof<?= $pending_proofs === 1 ? '' : 's' ?> to check"><?= $pending_proofs ?></span><?php endif; ?>
+            <?php if ($nav_file === 'messages.php' && $unread_msgs): ?><span class="cart-badge" title="<?= $unread_msgs ?> unread"><?= $unread_msgs ?></span><?php endif; ?></a>
+        <?php endforeach; ?>
       <?php endforeach; ?>
-      <a href="<?= url('index.php') ?>" target="_blank" class="admin-nav-bottom"><?= $nav_icon('view_site') ?><span class="nav-label">View site</span></a>
-      <a href="<?= url('admin/logout.php') ?>" class="btn btn-sm btn-danger-solid" data-confirm="Are you sure you want to log out?"><?= $nav_icon('logout') ?><span class="nav-label">Logout (<?= e($admin_short) ?>)</span></a>
+      <div class="nav-foot">
+        <div class="nav-user"><span class="nav-avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($admin_short, 0, 1))) ?></span>
+          <span class="nav-user-text"><b><?= e($admin_short) ?></b><small><?= $_SESSION['admin_role'] === 'admin' ? 'Owner' : 'Staff' ?></small></span></div>
+        <a href="<?= url('index.php') ?>" target="_blank" rel="noopener" class="nav-quiet"><?= $nav_icon('view_site') ?><span class="nav-label">View shop</span></a>
+        <a href="<?= url('admin/logout.php') ?>" class="nav-quiet nav-logout" data-confirm="Are you sure you want to log out?"><?= $nav_icon('logout') ?><span class="nav-label">Log out</span></a>
+      </div>
     </nav>
   </div>
 </header>

@@ -1,163 +1,233 @@
-/* assets/css/admin.css - admin panel look: light, minimal, professional, with a dark mode.
-   Loaded AFTER style.css, only by admin pages (admin/_header.php, admin/login.php), whose <body>
-   has class "admin-theme". The customer shop keeps the black + orange theme from style.css.
-   Most of style.css is built on the colour tokens below, so redefining them restyles the
-   shared components (tables, forms, cards, tabs...); the rest of this file fixes what style.css
-   hard-codes for the shop's theme (Oswald capitals, #000 text on orange, dark inputs).
-   Dark mode: <html data-theme="dark"> (set by the theme button, see assets/js/main.js) swaps
-   the same tokens, so every rule below works in both modes. */
+/* assets/css/admin.css - Kabakal back office (admin pages only).
+   Loaded AFTER style.css by admin/_header.php and admin/login.php, whose <body> has class "admin-theme".
+   Direction: the shop's own amber-on-iron (from the logo) lives in the sidebar and on the main action
+   of each page; the work area stays light and quiet so orders, money and stock read first.
+   Type: Barlow (industrial signage grotesque, a sibling to the logo's Oswald) for everything, with
+   Barlow Semi Condensed for headings and figures. Numbers use tabular figures so peso columns line up.
+   Most of style.css is built on the colour tokens below, so redefining them restyles the shared
+   components (tables, forms, tabs...); the rest fixes what style.css hard-codes for the shop theme.
+   Dark mode: <html data-theme="dark"> (theme button, assets/js/main.js) swaps the same tokens. */
 
 body.admin-theme {
-  --black: #f4f5f7;          /* page background */
-  --panel: #ffffff;          /* cards, tables, forms */
-  --panel-2: #f7f8fa;        /* table header, subtle fills */
-  --line: #e2e5e9;           /* borders */
-  --white: #1f2328;          /* main text (style.css uses --white for text) */
-  --muted: #6b7280;
-  --orange: #b45309;         /* brand accent, darkened so it reads on white */
-  --orange-dark: #92400e;
-  --field-line: #d0d4da;     /* input + secondary button borders */
-  --field-line-hover: #b9bec6;
-  --row-hover: #fafbfc;
-  --row-unread: #fff8eb;
-  --ink: #1f2328;            /* primary buttons */
-  --ink-hover: #374151;
+  --black: #eef0f2;          /* page background (style.css name) */
+  --panel: #ffffff;          /* surfaces */
+  --panel-2: #f5f6f8;        /* table head, subtle fills */
+  --line: #e1e4e8;
+  --white: #16191d;          /* main text (style.css uses --white for text) */
+  --muted: #5f6670;
+  --orange: #a85d00;         /* brand amber, deepened so text/links pass contrast on white */
+  --orange-dark: #864a00;
+  --amber: #ffa600;          /* the logo amber: fills only, always with dark text on it */
+  --amber-hover: #ffb733;
+  --amber-ink: #1a1300;
+  --bar: #c77d00;           /* chart bars: amber deep enough to read as a shape on white */
+  --field-line: #cfd4da;
+  --field-line-hover: #b3b9c1;
+  --row-hover: #f8f9fa;
+  --row-unread: #fff7e6;
+  --ink: #16191d;            /* secondary dark buttons */
+  --ink-hover: #2c3138;
   --ink-text: #ffffff;
-  --focus: #0b5cad;
-  --shadow: 0 1px 2px rgba(16, 24, 40, .04);
-  --sidebar: #1c1f24;
-  --sidebar-line: #2c3138;
-  --sidebar-text: #c4c9d0;
-  --sidebar-accent: #f59e0b;
-  --danger-line: #ebc4c4;
-  --danger-hover: #fdf2f2;
-  --star-off: #d0d4da;
-  --ok-bg: #e6f4ea;   --ok-fg: #1a7f37;
-  --warn-bg: #fff4d6; --warn-fg: #8a5a00;
-  --bad-bg: #fdecec;  --bad-fg: #b42318;
-  --info-bg: #e7f0fb; --info-fg: #0b5cad;
-  --neutral-bg: #eef0f3; --neutral-fg: #4b5563;
-  --brand-bg: #fff1e0;
-  --green: #1a7f37; --red: #c62828; --red-dark: #a51d1d; --yellow: #9a6700; --blue: #0b5cad;
+  --focus: #1d64c8;
+  --shadow: 0 1px 2px rgba(17, 20, 24, .05);
+  --shadow-pop: 0 10px 30px rgba(17, 20, 24, .12);
+  --sidebar: #15171b;        /* iron */
+  --sidebar-2: #1d2025;
+  --sidebar-line: #262a30;
+  --sidebar-text: #b9bfc7;
+  --sidebar-dim: #7c838d;
+  --sidebar-accent: var(--amber);
+  --danger-line: #efc9c6;
+  --danger-hover: #fdf1f0;
+  --star-off: #cfd4da;
+  --ok-bg: #e5f4ea;   --ok-fg: #17733a;
+  --warn-bg: #fff2d6; --warn-fg: #8a5300;
+  --bad-bg: #fdeceb;  --bad-fg: #b3261e;
+  --info-bg: #e6effb; --info-fg: #1d5fb8;
+  --neutral-bg: #edeff2; --neutral-fg: #4a515a;
+  --brand-bg: #fff1d6;
+  --green: #17733a; --red: #c0352b; --red-dark: #9f2a21; --yellow: #a36a00; --blue: #1d5fb8;
+  --radius: 8px;
+  --font-ui: "Barlow", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-head: "Barlow Semi Condensed", "Barlow", "Segoe UI", system-ui, sans-serif;
   background: var(--black);
   background-image: none;
   color: var(--white);
-  font: 15px/1.55 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font: 15px/1.5 var(--font-ui);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---- Dark mode ---- */
-html[data-theme="dark"] { color-scheme: dark; }      /* native selects, file inputs, scrollbars go dark too */
+html[data-theme="dark"] { color-scheme: dark; }
 html[data-theme="dark"] body.admin-theme {
-  --black: #111317;
-  --panel: #1a1d22;
-  --panel-2: #20242a;
-  --line: #2c3138;
-  --white: #e6e8eb;
-  --muted: #9aa1ab;
-  --orange: #f5a524;
-  --orange-dark: #f7b955;
-  --field-line: #3a4048;
-  --field-line-hover: #4a515b;
-  --row-hover: #1f2329;
-  --row-unread: #2a2417;
-  --ink: #e6e8eb;
+  --black: #0f1114;
+  --panel: #171a1e;
+  --panel-2: #1d2025;
+  --line: #2a2e35;
+  --white: #e7e9ec;
+  --muted: #9aa1aa;
+  --orange: #ffb02e;
+  --orange-dark: #ffc45c;
+  --bar: #ffa600;
+  --field-line: #383d45;
+  --field-line-hover: #4a5059;
+  --row-hover: #1b1e23;
+  --row-unread: #2a2314;
+  --ink: #e7e9ec;
   --ink-hover: #ffffff;
   --ink-text: #111317;
-  --focus: #6cb6ff;
-  --shadow: 0 1px 2px rgba(0, 0, 0, .3);
-  --sidebar: #0c0e11;
-  --sidebar-line: #22262c;
-  --danger-line: #5c2b2b;
-  --danger-hover: #2a1717;
-  --star-off: #3a4048;
-  --ok-bg: rgba(46, 160, 67, .16);    --ok-fg: #5bd174;
-  --warn-bg: rgba(210, 153, 34, .16); --warn-fg: #e8b84a;
-  --bad-bg: rgba(248, 81, 73, .16);   --bad-fg: #ff8a80;
-  --info-bg: rgba(56, 139, 253, .16); --info-fg: #7cb8ff;
-  --neutral-bg: rgba(110, 118, 129, .2); --neutral-fg: #aab1ba;
-  --brand-bg: rgba(245, 165, 36, .14);
-  --green: #5bd174; --red: #ff6b61; --red-dark: #e5534b; --yellow: #e8b84a; --blue: #7cb8ff;
+  --focus: #6aaeff;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .35);
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, .5);
+  --sidebar: #0b0c0e;
+  --sidebar-2: #15171b;
+  --sidebar-line: #1f2227;
+  --danger-line: #5a2a27;
+  --danger-hover: #2a1715;
+  --star-off: #383d45;
+  --ok-bg: rgba(52, 168, 83, .16);    --ok-fg: #6ad08a;
+  --warn-bg: rgba(255, 176, 46, .15); --warn-fg: #ffc45c;
+  --bad-bg: rgba(240, 82, 72, .16);   --bad-fg: #ff8f86;
+  --info-bg: rgba(84, 150, 255, .16); --info-fg: #8dbbff;
+  --neutral-bg: rgba(120, 128, 140, .2); --neutral-fg: #b0b6be;
+  --brand-bg: rgba(255, 166, 0, .14);
+  --green: #6ad08a; --red: #ff7a70; --red-dark: #f0544a; --yellow: #ffc45c; --blue: #8dbbff;
 }
 
-/* ---- Type: plain sentence-case headings instead of the shop's Oswald capitals ---- */
+/* ---- Type ---- */
 .admin-theme h1, .admin-theme h2, .admin-theme h3, .admin-theme .brand {
-  font-family: inherit; text-transform: none; letter-spacing: -.01em; font-weight: 600; color: var(--white);
+  font-family: var(--font-head); text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--white);
 }
-.admin-theme h1 { font-size: 1.6rem; } .admin-theme h2 { font-size: 1.15rem; } .admin-theme h3 { font-size: 1rem; }
-.admin-theme main.page { padding: 32px 0 56px; }
-.admin-theme .page-head { margin-bottom: 18px; }
+.admin-theme h1 { font-size: 1.85rem; font-weight: 700; line-height: 1.15; }
+.admin-theme h2 { font-size: 1.25rem; line-height: 1.25; }
+.admin-theme h3 { font-size: 1.05rem; }
+.admin-theme main.page { padding: 30px 0 64px; }
+.admin-theme .page-head { margin-bottom: 16px; align-items: flex-end; }
+.admin-theme .page-head > .muted { font-size: .88rem; }
+.admin-theme main.page > .page-head:first-of-type, .admin-theme main.page > .alert + .page-head { margin-bottom: 22px; }
 .admin-theme :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.admin-theme a { color: var(--orange); }
+.admin-theme ::selection { background: var(--amber); color: var(--amber-ink); }
 
-/* ---- Buttons: dark primary, plain secondary, quiet danger ---- */
+/* ---- Buttons: amber = the main action, outline = everything else, red only to delete ---- */
 .admin-theme .btn {
-  font-weight: 600; font-size: .9rem; line-height: 1.2; font-family: inherit; text-transform: none; letter-spacing: 0;
-  background: var(--ink); border: 1px solid var(--ink); color: var(--ink-text); border-radius: 6px; padding: 9px 16px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: 600 .92rem/1.2 var(--font-ui); text-transform: none; letter-spacing: 0;
+  background: var(--amber); border: 1px solid var(--amber); color: var(--amber-ink); border-radius: 6px; padding: 9px 16px;
+  box-shadow: none; transform: none;
 }
-.admin-theme .btn:hover { background: var(--ink-hover); border-color: var(--ink-hover); color: var(--ink-text); }
-.admin-theme .btn-sm { padding: 5px 11px; font-size: .84rem; }
+.admin-theme .btn:hover { background: var(--amber-hover); border-color: var(--amber-hover); color: var(--amber-ink); text-decoration: none; }
+.admin-theme .btn-sm { padding: 5px 11px; font-size: .85rem; }
+.admin-theme .btn-block { display: flex; width: 100%; }
 .admin-theme .btn-outline { background: var(--panel); border-color: var(--field-line); color: var(--white); }
 .admin-theme .btn-outline:hover { background: var(--panel-2); border-color: var(--field-line-hover); color: var(--white); }
-.admin-theme .btn-danger { background: var(--panel); border-color: var(--danger-line); color: var(--red); }
-.admin-theme .btn-danger:hover { background: var(--danger-hover); border-color: var(--red); color: var(--red); }
+.admin-theme .btn-danger { background: transparent; border-color: transparent; color: var(--red); }
+.admin-theme .btn-danger:hover { background: var(--danger-hover); border-color: var(--danger-line); color: var(--red); }
 .admin-theme .btn-danger-solid { background: var(--red); border-color: var(--red); color: #fff; }
 .admin-theme .btn-danger-solid:hover { background: var(--red-dark); border-color: var(--red-dark); color: #fff; }
+.admin-theme td.actions, .admin-theme .actions { white-space: nowrap; }
 
 /* ---- Forms ---- */
 .admin-theme label { font-weight: 600; font-size: .9rem; }
 .admin-theme input[type=text], .admin-theme input[type=email], .admin-theme input[type=password], .admin-theme input[type=number],
 .admin-theme input[type=tel], .admin-theme input[type=search], .admin-theme input[type=url], .admin-theme input[type=file],
-.admin-theme select, .admin-theme textarea {
-  background: var(--panel); color: var(--white); border: 1px solid var(--field-line); border-radius: 6px; padding: 8px 11px;
+.admin-theme input[type=date], .admin-theme select, .admin-theme textarea {
+  background: var(--panel); color: var(--white); border: 1px solid var(--field-line); border-radius: 6px; padding: 8px 11px; font-family: var(--font-ui);
 }
+.admin-theme input:hover, .admin-theme select:hover, .admin-theme textarea:hover { border-color: var(--field-line-hover); }
 .admin-theme input:focus, .admin-theme select:focus, .admin-theme textarea:focus {
   border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 18%, transparent); outline: none;
 }
 .admin-theme .pw-toggle:hover, .admin-theme .pw-toggle:focus-visible { background: var(--panel-2); color: var(--white); }
+.admin-theme .help { color: var(--muted); }
+.admin-theme .form-box { border-radius: var(--radius); padding: 24px; }
+.admin-theme .filter-bar { gap: 8px; }
 
-/* ---- Cards, tables, panels ---- */
+/* ---- Surfaces, tables ---- */
 .admin-theme .table-wrap, .admin-theme .form-box, .admin-theme .summary, .admin-theme .stat, .admin-theme .perf-col,
-.admin-theme .review, .admin-theme .chat, .admin-theme .video-card, .admin-theme .gcash-box { border-radius: 8px; box-shadow: var(--shadow); }
-.admin-theme th {
-  font-weight: 600; font-size: .72rem; line-height: 1.2; font-family: inherit; text-transform: uppercase; letter-spacing: .05em;
-  color: var(--muted); background: var(--panel-2); padding: 10px 14px;
+.admin-theme .review, .admin-theme .chat, .admin-theme .video-card, .admin-theme .gcash-box {
+  border-radius: var(--radius); box-shadow: var(--shadow); border-color: var(--line);
 }
-.admin-theme td { padding: 10px 14px; }
+.admin-theme table { font-size: .93rem; }
+.admin-theme th {
+  font: 600 .8rem/1.2 var(--font-ui); text-transform: none; letter-spacing: .01em;
+  color: var(--muted); background: var(--panel-2); padding: 10px 14px; border-bottom: 1px solid var(--line);
+}
+.admin-theme td { padding: 11px 14px; border-bottom-color: var(--line); }
+.admin-theme tr:last-child td { border-bottom: 0; }
 .admin-theme table tr:hover td { background: var(--row-hover); }
 .admin-theme tr.row-unread td { background: var(--row-unread); }
+.admin-theme td:first-child { font-weight: 600; }
 .admin-theme .summary { border-top: 1px solid var(--line); }
-.admin-theme .summary .total { font-weight: 600; font-size: 1.15rem; font-family: inherit; color: var(--white); }
+.admin-theme .summary .total { font: 700 1.2rem var(--font-head); color: var(--white); }
 .admin-theme .gcash-box { border: 1px dashed var(--field-line); }
-.admin-theme .gcash-box .amount { font-weight: 600; font-size: 1.8rem; font-family: inherit; color: var(--white); }
+.admin-theme .gcash-box .amount { font: 700 1.9rem var(--font-head); color: var(--white); }
 .admin-theme .empty { color: var(--muted); }
 
-/* ---- Dashboard ---- */
-.admin-theme .stat { border-left: 1px solid var(--line); padding: 16px 18px; }
-.admin-theme .stat b { font-weight: 600; font-size: 1.55rem; line-height: 1.2; font-family: inherit; color: var(--white); margin-bottom: 2px; }
-.admin-theme .stat span { font-size: .85rem; }
+/* ---- Dashboard summary band (admin/index.php .kpis) ----
+   One panel, not eight boxes: the three money figures lead in large type, the five counts sit in a
+   quieter row under them. Counts that need action (payments to check, out of stock) turn amber and
+   link to the page where you deal with them. */
+.kpis { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 28px; overflow: hidden; }
+.kpi-money { display: grid; grid-template-columns: 1.3fr 1fr 1fr; }
+.kpi { padding: 20px 22px 18px; border-right: 1px solid var(--line); min-width: 0; }
+.kpi:last-child { border-right: 0; }
+.kpi span { display: block; font-size: .9rem; font-weight: 600; color: var(--muted); }
+.kpi b { display: block; font: 700 2rem/1.15 var(--font-head); color: var(--white); margin: 4px 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi small { display: block; font-size: .82rem; color: var(--muted); }
+.kpi-lead { position: relative; }
+.kpi-lead::before { content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 4px; border-radius: 0 3px 3px 0; background: var(--amber); }
+.kpi-lead b { font-size: 2.4rem; }
+.kpi-counts { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); background: var(--panel-2); }
+.admin-theme .kpi-count { display: flex; align-items: baseline; gap: 8px; padding: 12px 22px; color: var(--white); border-right: 1px solid var(--line); min-width: 0; }
+.kpi-count:last-child { border-right: 0; }
+.admin-theme .kpi-count:hover { background: var(--row-hover); text-decoration: none; }
+.kpi-count b { font: 700 1.3rem/1 var(--font-head); }
+.kpi-count span { font-size: .88rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-theme .kpi-count.is-warn b { color: var(--orange); }
+.kpi-count.is-warn span { color: var(--orange); font-weight: 600; }
+@media (max-width: 1100px) {
+  .kpi-counts { grid-template-columns: repeat(3, 1fr); }
+  .kpi-count:nth-child(3) { border-right: 0; }
+  .kpi-count:nth-child(n+4) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 720px) {
+  .kpi-money { grid-template-columns: 1fr; }
+  .kpi { border-right: 0; border-bottom: 1px solid var(--line); padding: 16px 18px; }
+  .kpi:last-child { border-bottom: 0; }
+  .kpi-counts { grid-template-columns: 1fr 1fr; }
+  .kpi-count { border-right: 1px solid var(--line); padding: 11px 18px; }
+  .kpi-count:nth-child(3) { border-right: 1px solid var(--line); }
+  .kpi-count:nth-child(2n) { border-right: 0; }
+  .kpi-count:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+
+/* ---- Dashboard item performance columns ---- */
 .admin-theme .perf-col { border-top-width: 3px; }
-.admin-theme .perf-col h3 { font-weight: 600; font-size: .95rem; font-family: inherit; text-transform: none; letter-spacing: 0; }
-.admin-theme .perf-count { background: var(--panel-2); color: var(--muted); }
+.admin-theme .perf-col h3 { font: 600 1rem var(--font-head); text-transform: none; letter-spacing: 0; }
+.admin-theme .perf-count { background: var(--panel-2); color: var(--muted); border-color: var(--line); }
 .admin-theme .perf-list { scrollbar-color: var(--field-line) transparent; }
 .admin-theme .perf-list::-webkit-scrollbar-track { background: transparent; }
 .admin-theme .perf-list::-webkit-scrollbar-thumb { background: var(--field-line); border-color: var(--panel); }
-.admin-theme .perf-list li { border-bottom-style: solid; }
+.admin-theme .perf-list li { border-bottom-style: solid; border-bottom-color: var(--line); }
+.admin-theme .perf-meta { color: var(--muted); white-space: nowrap; }
 
 /* ---- Badges: soft tinted pills ---- */
-.admin-theme .badge { font-weight: 600; font-size: .74rem; padding: 2px 9px; background: var(--neutral-bg); color: var(--neutral-fg); }
+.admin-theme .badge { font-weight: 600; font-size: .76rem; padding: 2px 9px; border-radius: 999px; background: var(--neutral-bg); color: var(--neutral-fg); text-transform: none; letter-spacing: 0; }
 .admin-theme .badge-paid, .admin-theme .badge-delivered, .admin-theme .badge-available, .admin-theme .badge-active,
 .admin-theme .badge-verified, .admin-theme .badge-open { background: var(--ok-bg); color: var(--ok-fg); }
 .admin-theme .badge-pending, .admin-theme .badge-pending-verification, .admin-theme .badge-reserved,
-.admin-theme .badge-partially-paid { background: var(--warn-bg); color: var(--warn-fg); }
+.admin-theme .badge-partially-paid, .admin-theme .badge-in-transit { background: var(--warn-bg); color: var(--warn-fg); }
 .admin-theme .badge-unpaid, .admin-theme .badge-cancelled, .admin-theme .badge-failed, .admin-theme .badge-out-of-stock,
 .admin-theme .badge-damaged, .admin-theme .badge-discontinued, .admin-theme .badge-rejected { background: var(--bad-bg); color: var(--bad-fg); }
 .admin-theme .badge-shipped, .admin-theme .badge-sold { background: var(--info-bg); color: var(--info-fg); }
 .admin-theme .badge-closed, .admin-theme .badge-inactive { background: var(--neutral-bg); color: var(--neutral-fg); }
 .admin-theme .badge-admin { background: var(--brand-bg); color: var(--orange); }
-.admin-theme .cart-badge { background: var(--orange); color: #fff; font-weight: 600; }
+.admin-theme .cart-badge { background: var(--amber); color: var(--amber-ink); font-weight: 700; }
 .admin-theme .inbox-new { background: var(--brand-bg); color: var(--orange); }
 
 /* ---- Alerts ---- */
-.admin-theme .alert { background: var(--panel); border: 1px solid var(--line); border-left-width: 4px; box-shadow: var(--shadow); }
+.admin-theme .alert { background: var(--panel); border: 1px solid var(--line); border-left-width: 4px; border-radius: var(--radius); box-shadow: var(--shadow); }
 .admin-theme .alert-success { border-left-color: var(--green); } .admin-theme .alert-error { border-left-color: var(--red); }
 .admin-theme .alert-info { border-left-color: var(--blue); }
 
@@ -165,17 +235,16 @@ html[data-theme="dark"] body.admin-theme {
 .admin-theme .review:hover { border-color: var(--field-line-hover); }
 .admin-theme .stars .star, .admin-theme .star-input label { color: var(--star-off); }
 .admin-theme .stars .star.on { color: #e3a008; }
-.admin-theme .review-avg-num { font-family: inherit; font-weight: 600; color: var(--white); }
+.admin-theme .review-avg-num { font-family: var(--font-head); font-weight: 700; color: var(--white); }
 .admin-theme .review-summary { border-left: 1px solid var(--line); }
 .admin-theme .like-btn { background: var(--panel); }
 .admin-theme .review-replies { border-left-color: var(--field-line); }
 .admin-theme .reply-del-btn:hover { color: #fff; }
 .admin-theme .chat-msg.mine .chat-bubble { background: var(--ink); border-color: var(--ink); color: var(--ink-text); }
 .admin-theme .chat-msg.theirs .chat-bubble { background: var(--panel-2); }
-.admin-theme .tabs a.active { color: var(--white); border-bottom-color: var(--white); }
+.admin-theme .tabs a { font-family: var(--font-ui); }
+.admin-theme .tabs a.active { color: var(--white); border-bottom-color: var(--amber); }
 .admin-theme .media-tag { color: #fff; }
-.admin-theme .admin-tag { font-family: inherit; font-weight: 600; font-size: .68rem; letter-spacing: .08em;
-  color: #9aa1ab; background: transparent; border: 1px solid #3a3f47; padding: 1px 7px; }
 
 /* ---- Report downloads: download icon inside each button ---- */
 .admin-theme .export-bar .btn { display: inline-flex; align-items: center; gap: 6px; }
@@ -183,67 +252,90 @@ html[data-theme="dark"] body.admin-theme {
 .admin-theme .export-bar .btn:hover svg { color: var(--white); }
 
 /* ---- Light / dark mode button (icon only): moon shows in light mode, sun in dark mode ---- */
-.theme-toggle { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; cursor: pointer;
-  background: transparent; color: var(--sidebar-text); border: 1px solid #3a3f47; border-radius: 6px; }
-.theme-toggle:hover { color: #fff; background: rgba(255, 255, 255, .06); border-color: #4a505a; }
+.theme-toggle { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; cursor: pointer;
+  background: transparent; color: var(--sidebar-dim); border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.theme-toggle:hover { color: #fff; background: var(--sidebar-2); border-color: #3a3f47; }
 .theme-toggle svg { display: block; }
 .theme-toggle .icon-sun { display: none; }
 html[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
 html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
-.admin-bar .theme-toggle { margin-left: auto; }                 /* small screens: sits left of the hamburger */
+.admin-bar .theme-toggle { margin-left: auto; }
 .theme-toggle-floating { position: fixed; top: 16px; right: 16px; color: var(--muted); border-color: var(--field-line); background: var(--panel); }
 .theme-toggle-floating:hover { color: var(--white); background: var(--panel-2); border-color: var(--field-line-hover); }
 
 /* ---- Admin login page ---- */
-.admin-theme .admin-login .form-box { max-width: 400px; padding: 32px 30px; box-shadow: 0 4px 16px rgba(16, 24, 40, .06); }
-.admin-theme .admin-login .login-logo { background: var(--sidebar); border-radius: 6px; padding: 14px; margin-bottom: 20px; }
-.admin-theme .admin-login .login-logo img { width: 200px; }
-.admin-theme .admin-login h1.brand { font-size: 1.25rem; margin-bottom: 18px; }
+.admin-theme .admin-login .form-box { max-width: 400px; padding: 0 0 28px; overflow: hidden; box-shadow: var(--shadow-pop); }
+.admin-theme .admin-login .form-box > *:not(.login-logo) { margin-left: 30px; margin-right: 30px; }
+.admin-theme .admin-login .login-logo { background: var(--sidebar); border-radius: 0; padding: 26px 30px 22px; margin: 0 0 24px;
+  border-bottom: 3px solid var(--amber); text-align: center; }
+.admin-theme .admin-login .login-logo img { width: 190px; }
+.admin-theme .admin-login h1.brand { font-size: 1.45rem; margin-bottom: 18px; text-align: left; }
 .admin-theme .admin-login h1.brand span { color: inherit; }
 
-/* ---- Top bar (small screens) and sidebar (desktop): charcoal in both modes ---- */
+/* ---- Sidebar (desktop) / top bar (small screens): iron in both modes ---- */
 .admin-theme .admin-bar { background: var(--sidebar); border-bottom: 1px solid #000; }
 .admin-theme .admin-nav a { color: var(--sidebar-text); font-weight: 500; }
-.admin-theme .admin-nav a:hover, .admin-theme .admin-nav a.active { color: #fff; }
-.admin-theme .nav-toggle { border: 1px solid #3a3f47; color: #fff; margin-left: 8px; }
-.admin-theme .admin-nav a.btn { color: var(--sidebar-text); background: transparent; border: 1px solid #3a3f47; }
-.admin-theme .admin-nav a.btn:hover { color: #fff; background: #2a2e35; border-color: #4a505a; }
-
-/* Menu icons: icon, then the label; the Payments / Messages counter is pushed to the right edge */
-.admin-theme .admin-nav a { display: inline-flex; align-items: center; gap: .3em; }   /* one space between icon and label */
-.admin-theme .admin-nav .nav-icon { flex: 0 0 auto; display: block; opacity: .75; }
+.admin-theme .admin-nav a:hover, .admin-theme .admin-nav a.active { color: #fff; text-decoration: none; }
+.admin-theme .nav-toggle { border: 1px solid var(--sidebar-line); color: #fff; margin-left: 8px; }
+.admin-theme .nav-toggle[aria-expanded="true"] { background: var(--sidebar-2); color: #fff; }
+.admin-theme .admin-tag { font: 600 .7rem/1.4 var(--font-ui); letter-spacing: .04em; color: var(--sidebar-dim);
+  background: transparent; border: 1px solid var(--sidebar-line); border-radius: 4px; padding: 1px 7px; }
+.admin-theme .admin-nav a { display: flex; align-items: center; gap: 10px; }
+.admin-theme .admin-nav .nav-icon { flex: 0 0 auto; display: block; opacity: .7; }
 .admin-theme .admin-nav a:hover .nav-icon, .admin-theme .admin-nav a.active .nav-icon { opacity: 1; }
+.admin-theme .admin-nav a.active .nav-icon { color: var(--amber); }
 .admin-theme .admin-nav .nav-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.admin-theme .admin-nav .cart-badge { margin-left: auto; }
-.admin-theme .admin-nav a.btn { justify-content: center; }
+.admin-theme .admin-nav .cart-badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+  display: inline-grid; place-items: center; font-size: .72rem; line-height: 1; }
+.nav-group { margin: 14px 0 4px; padding: 0 12px; font: 600 .78rem/1.3 var(--font-ui); color: var(--sidebar-dim); }
+.nav-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--sidebar-line); display: grid; gap: 2px; }
+.nav-user { display: flex; align-items: center; gap: 10px; padding: 4px 12px 10px; }
+.nav-avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: var(--amber); color: var(--amber-ink); font: 700 .95rem var(--font-head); }
+.nav-user-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.nav-user-text b { color: #fff; font-weight: 600; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-user-text small { color: var(--sidebar-dim); font-size: .78rem; }
+.admin-theme .admin-nav a.nav-quiet { font-size: .9rem; color: var(--sidebar-dim); }
+.admin-theme .admin-nav a.nav-quiet:hover { color: #fff; }
+.admin-theme .admin-nav a.nav-logout:hover { color: #ff8f86; }
 
-/* Desktop (861px and up): the menu is a fixed column on the left edge.
-   Smaller screens keep the top bar with the hamburger (rules in style.css's 860px media query). */
-@media (min-width: 861px) {
-  body.admin-layout { padding-left: 232px; }
-  .admin-layout .admin-bar { position: fixed; top: 0; bottom: 0; left: 0; width: 232px; z-index: 60; overflow-y: auto;
-    border-bottom: 0; border-right: 1px solid #000; }
-  .admin-layout .admin-bar .nav { width: auto; min-height: 100%; margin: 0; padding: 22px 14px 18px; flex-direction: column; flex-wrap: nowrap;
-    align-items: stretch; justify-content: flex-start; gap: 22px; }
-  .admin-layout .admin-bar .brand-logo { flex-direction: column; align-items: flex-start; gap: 8px; padding: 0 10px; }
-  .admin-layout .admin-bar .brand-logo img { width: 150px; height: auto; }
-  .admin-layout .admin-bar .theme-toggle { position: absolute; top: 20px; right: 14px; margin: 0; }
-  .admin-layout .admin-nav { flex: 1; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 1px; }
-  .admin-layout .admin-nav a { display: flex; align-items: center; justify-content: flex-start; gap: .3em;
-    padding: 8px 10px 8px 12px; border-radius: 5px; border-left: 2px solid transparent; font-size: .92rem; }
-  .admin-layout .admin-nav a:hover { background: rgba(255, 255, 255, .05); text-decoration: none; }
-  .admin-layout .admin-nav a.active { background: rgba(255, 255, 255, .08); border-left-color: var(--sidebar-accent); color: #fff; }
-  .admin-layout .admin-nav .cart-badge { background: var(--sidebar-accent); color: #1c1f24; }
-  .admin-layout .admin-nav .admin-nav-bottom { margin-top: auto; border-top: 1px solid var(--sidebar-line); border-radius: 0; padding-top: 14px; }
-  .admin-layout .admin-nav a.btn { justify-content: center; margin-top: 6px; padding: 7px 12px; font-size: .86rem; border-left-width: 1px; }
+/* Small screens (860px and down): top bar + hamburger, the menu drops down as one column */
+@media (max-width: 860px) {
+  .admin-theme .admin-bar .brand-logo img { width: 120px; height: auto; }
+  .admin-theme .admin-nav.open { gap: 2px; padding-bottom: 14px; }
+  .admin-theme .admin-nav a { width: 100%; padding: 8px 12px; border-radius: 6px; }
+  .admin-theme .admin-nav a.active { background: var(--sidebar-2); }
+  .admin-theme .admin-nav .nav-foot { width: 100%; }
+  .admin-theme .nav-group { margin-top: 10px; }
 }
+
+/* Desktop (861px and up): the menu is a fixed column on the left edge */
+@media (min-width: 861px) {
+  body.admin-layout { padding-left: 240px; }
+  .admin-layout .admin-bar { position: fixed; top: 0; bottom: 0; left: 0; width: 240px; z-index: 60; overflow-y: auto;
+    border-bottom: 0; border-right: 1px solid #000; scrollbar-width: thin; scrollbar-color: var(--sidebar-line) transparent; }
+  .admin-layout .admin-bar .nav { width: auto; min-height: 100%; margin: 0; padding: 22px 12px 16px; flex-direction: column; flex-wrap: nowrap;
+    align-items: stretch; justify-content: flex-start; gap: 14px; }
+  .admin-layout .admin-bar .brand-logo { flex-direction: row; align-items: center; gap: 8px; padding: 0 12px 6px; }
+  .admin-layout .admin-bar .brand-logo img { width: 128px; height: auto; }
+  .admin-layout .admin-bar .theme-toggle { position: absolute; top: 24px; right: 12px; margin: 0; }
+  .admin-layout .admin-nav { flex: 1; display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 1px; }
+  .admin-layout .admin-nav a { padding: 7px 12px; border-radius: 6px; font-size: .95rem; position: relative; }
+  .admin-layout .admin-nav a:hover { background: var(--sidebar-2); }
+  .admin-layout .admin-nav a.active { background: var(--sidebar-2); color: #fff; font-weight: 600; }
+  .admin-layout .admin-nav a.active::before { content: ""; position: absolute; left: -12px; top: 6px; bottom: 6px; width: 3px;
+    border-radius: 0 3px 3px 0; background: var(--amber); }
+  .admin-layout .admin-bar .admin-tag { display: none; }
+}
+/* Work area: a comfortable max width on very wide screens */
+@media (min-width: 1500px) { .admin-layout main.page { max-width: 1320px; } }
 
 /* ---- Dashboard: "Sales per month" bar chart (admin/index.php) ----
    One series, so no legend: the heading names it. Bars use the brand accent token, so they follow
    light / dark mode. The y-axis top is a "nice" number from PHP; three recessive gridlines (0, half,
    top) carry the scale, only the peak month gets a direct value label, and hovering / focusing a
    month shows its exact sales + orders. The same numbers are in the "Show as table" view. */
-.sales-chart { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 20px 20px 12px 84px; margin-bottom: 28px; box-shadow: var(--shadow); }
+.sales-chart { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 20px 12px 84px; margin-bottom: 28px; box-shadow: var(--shadow); }
 .sc-plot { position: relative; height: 220px; }
 .sc-grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
 .sc-grid span { position: absolute; right: calc(100% + 10px); transform: translateY(-50%); font-size: .75rem; color: var(--muted); white-space: nowrap; }
@@ -251,7 +343,7 @@ html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
 .sc-col { position: relative; flex: 1; display: flex; align-items: flex-end; justify-content: center; cursor: default; outline: none; border-radius: 4px; }
 .sc-col:hover, .sc-col:focus-visible { background: var(--panel-2); }
 .sc-col:focus-visible { box-shadow: 0 0 0 2px var(--focus); }
-.sc-bar { position: relative; width: min(60%, 36px); min-height: 0; background: var(--orange); border-radius: 4px 4px 0 0; opacity: .85; transition: opacity .15s; }
+.sc-bar { position: relative; width: min(60%, 36px); min-height: 0; background: var(--bar, var(--amber)); border-radius: 4px 4px 0 0; opacity: .85; transition: opacity .15s; }
 .sc-col:hover .sc-bar, .sc-col:focus-visible .sc-bar { opacity: 1; }
 .sc-value { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); font-size: .75rem; font-weight: 600; color: var(--white); white-space: nowrap; }
 .sc-tip { display: none; position: absolute; z-index: 5; bottom: calc(100% - 20px); left: 50%; transform: translateX(-50%); min-width: 130px;
@@ -269,6 +361,37 @@ html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
   .sales-chart { padding-left: 64px; } .sc-table { margin-left: -44px; }
   .sc-months span { font-size: .65rem; } .sc-months small { display: none; }
 }
+
+/* ---- Dashboard: sales chart + "Units sold by performance" circle chart side by side ----
+   The circle chart reuses the High / Moderate / Low colours of the item performance columns below
+   (green / yellow / red), and every colour comes with its name, percent and units in the legend, so
+   it never relies on colour alone. Hovering / focusing a ring segment or legend row highlights that
+   group and shows its numbers in the middle of the ring (main.js). Stacks under ~980px. */
+.dash-charts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: 24px; align-items: stretch; }
+.dash-chart-main, .dash-chart-side { display: flex; flex-direction: column; min-width: 0; }
+.dash-chart-main .sales-chart, .perf-donut { flex: 1; }
+@media (max-width: 1180px) { .dash-charts { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+.perf-donut { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 28px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.pd-ring { position: relative; width: 170px; height: 170px; flex: none; }
+.pd-ring svg { width: 100%; height: 100%; display: block; }
+.pd-track { fill: none; stroke: var(--panel-2); stroke-width: 6; }
+.pd-seg { fill: none; stroke-width: 6; cursor: default; transition: opacity .15s, stroke-width .15s; }
+.pd-high { --pd: var(--green); } .pd-moderate { --pd: var(--yellow); } .pd-low { --pd: var(--red); }
+.pd-seg { stroke: var(--pd); }
+.perf-donut.pd-focus .pd-seg { opacity: .3; }
+.perf-donut.pd-focus .pd-seg.on { opacity: 1; stroke-width: 7; }
+.pd-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+.pd-center b { font: 700 1.9rem var(--font-head); line-height: 1.1; color: var(--white); }
+.pd-center span { font-size: .78rem; color: var(--muted); }
+.pd-legend { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 4px; }
+.pd-legend li { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 6px; outline: none; cursor: default; }
+.pd-legend li:hover, .pd-legend li.on { background: var(--panel-2); }
+.pd-legend li:focus-visible { box-shadow: 0 0 0 2px var(--focus); }
+.pd-swatch { width: 12px; height: 12px; border-radius: 3px; background: var(--pd); flex: none; }
+.pd-name { flex: 1; font-weight: 600; font-size: .9rem; min-width: 0; }
+.pd-name small, .pd-val small { display: block; font-weight: 400; font-size: .78rem; color: var(--muted); }
+.pd-val { text-align: right; font-weight: 700; font-size: .95rem; white-space: nowrap; }
 
 /* ---- Phase 4 animations: dashboard (docs/animation-plan.md) ----
    main.js adds .sc-ready to the chart, then .in once it scrolls into view; the bars grow up from the
@@ -301,3 +424,32 @@ html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
 .row-menu-list .danger { color: var(--red); }
 /* every row's ⋮ cell is its own layer (.conv-inner): lift the one whose menu is open above the rows below it */
 .conv-table .conv-inner:has(.row-menu[open]) { z-index: 5; }
+
+/* Login page: sub line under "Staff login" */
+.admin-theme .admin-login h1.brand { margin-bottom: 4px; }
+.admin-theme .admin-login .login-sub { margin-top: 0; margin-bottom: 20px; font-size: .92rem; }
+
+/* Table cells stay on one line (dates, money, statuses, names never split as "2026-" / "11-26");
+   cells marked class="wrap" (product names, descriptions, subjects) wrap within a readable width.
+   A table wider than its box scrolls sideways inside .table-wrap. */
+.admin-theme td { white-space: nowrap; }
+.admin-theme td.wrap { white-space: normal; min-width: 180px; max-width: 360px; overflow-wrap: anywhere; }
+.admin-theme td.empty { white-space: normal; }
+/* Row buttons: keep the cell a real table cell (style.css makes .actions a flex box, which breaks
+   row height) and space the buttons with margins instead. */
+.admin-theme td.actions { display: table-cell; text-align: right; }
+.admin-theme td.actions > * { vertical-align: middle; }
+.admin-theme td.actions > * + * { margin-left: 4px; }
+.admin-theme td.actions .inline-form { display: inline-block; }
+/* Filter bars: "Filter" is a secondary action, so it is an outline button; amber stays for the page's main action */
+.admin-theme .filter-bar .btn { background: var(--panel); border-color: var(--field-line); color: var(--white); }
+.admin-theme .filter-bar .btn:hover { background: var(--panel-2); border-color: var(--field-line-hover); color: var(--white); }
+/* Two-column pages (order details, customer...): columns may shrink (tables scroll inside their own
+   box instead of pushing the side column off screen), and they stack when the work area is narrow. */
+.admin-theme .two-col { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); }
+.admin-theme .two-col > * { min-width: 0; }
+@media (max-width: 1180px) { .admin-theme .two-col { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  .admin-theme .kpi-count { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .admin-theme .kpi-count span { white-space: normal; }
+}

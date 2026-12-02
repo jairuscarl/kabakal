@@ -184,7 +184,7 @@ if ($action === 'add' || $action === 'edit'):
   <?php foreach ($products as $p): ?>
   <tr>
     <td><img class="thumb" src="<?= e(product_image($p['image_url'])) ?>" alt=""></td>
-    <td><?= e($p['name']) ?><?= $p['is_featured'] ? ' &#9733;' : '' ?></td>
+    <td class="wrap"><?= e($p['name']) ?><?= $p['is_featured'] ? ' &#9733;' : '' ?></td>
     <td><?= e($p['category_name']) ?></td><td><?= peso($p['price']) ?></td>
     <td><?= (int)$p['stock_quantity'] ?></td><td><?= badge($p['status']) ?></td>
     <td class="actions">

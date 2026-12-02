@@ -587,6 +587,33 @@ document.querySelectorAll('form.inline-form input[name="action"][value="remove"]
   });
 })();
 
+// Dashboard circle chart (admin/index.php .perf-donut): hovering or focusing a ring segment or a
+// legend row highlights that group and shows its units + share in the middle of the ring.
+document.querySelectorAll('.perf-donut').forEach(function (chart) {
+  var center = chart.querySelector('.pd-center');
+  if (!center) return;
+  var big = center.querySelector('b'), small = center.querySelector('span');
+  var total = big.textContent, totalLabel = small.textContent;
+  function show(group) {
+    var row = chart.querySelector('.pd-legend li[data-group="' + group + '"]');
+    chart.classList.toggle('pd-focus', !!group);
+    chart.querySelectorAll('[data-group]').forEach(function (el) { el.classList.toggle('on', el.getAttribute('data-group') === group); });
+    if (group && row) {
+      big.textContent = row.getAttribute('data-pct') + '%';
+      small.textContent = Number(row.getAttribute('data-units')).toLocaleString() + ' sold';
+    } else {
+      big.textContent = total; small.textContent = totalLabel;
+    }
+  }
+  chart.querySelectorAll('[data-group]').forEach(function (el) {
+    var g = el.getAttribute('data-group');
+    el.addEventListener('mouseenter', function () { show(g); });
+    el.addEventListener('focus', function () { show(g); });
+    el.addEventListener('mouseleave', function () { show(null); });
+    el.addEventListener('blur', function () { show(null); });
+  });
+});
+
 // ---- Phase 4 animations: admin dashboard (docs/animation-plan.md). Only reduced motion turns these off. ----
 (function () {
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -601,7 +628,7 @@ document.querySelectorAll('form.inline-form input[name="action"][value="remove"]
     seen.observe(chart);
   }
   // Stat boxes: numbers ("121", "₱10,750.00") count up from 0, keeping their peso sign and decimals
-  document.querySelectorAll('.admin-theme .stat b').forEach(function (el) {
+  document.querySelectorAll('.admin-theme .stat b, .kpi b, .kpi-count b').forEach(function (el) {
     var m = el.textContent.trim().match(/^(\D*)([\d,]+(?:\.(\d+))?)$/);
     if (!m) return;
     var prefix = m[1], target = parseFloat(m[2].replace(/,/g, '')), decimals = m[3] ? m[3].length : 0;

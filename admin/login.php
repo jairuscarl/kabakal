@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="en"><head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin Login | Kabakal</title>
-  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="<?= url('assets/images/favicon.png') ?>">
   <link rel="stylesheet" href="<?= asset('assets/css/style.css') ?>">
   <link rel="stylesheet" href="<?= asset('assets/css/admin.css') ?>">
@@ -29,7 +29,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?= theme_toggle_button('theme-toggle-floating') ?>
 <div class="admin-login"><div class="form-box" style="width:100%">
   <div class="login-logo"><img src="<?= url('assets/images/logo.png') ?>" alt="Kabakal Fitness Equipment" width="720" height="229"></div>
-  <h1 class="brand" style="text-align:center">Staff login</h1>
+  <h1 class="brand">Staff login</h1>
+  <p class="muted login-sub">Sign in to manage orders, stock and payments.</p>
   <?php show_flash(); ?>
   <form method="post">
     <?= csrf_field() ?>

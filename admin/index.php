@@ -25,6 +25,41 @@ $recent = array_slice(fetch_orders(), 0, 8);
 // ---------- Item performance: units sold per product (cancelled orders excluded), High / Moderate / Low ----------
 $perf = item_performance();
 
+// Circle chart beside the sales chart: share of all units sold that each group brought in.
+$perf_groups = ['high' => 'High performing', 'moderate' => 'Moderate performing', 'low' => 'Low performing'];
+$donut = [];
+foreach ($perf_groups as $key => $label) {
+    $donut[$key] = [
+        'label'   => $label,
+        'items'   => count($perf[$key]),
+        'units'   => (int)array_sum(array_column($perf[$key], 'units_sold')),
+        'revenue' => (float)array_sum(array_column($perf[$key], 'revenue')),
+    ];
+}
+$donut_units = array_sum(array_column($donut, 'units'));
+// Ring segments: the circle has circumference 100 (r = 15.9155), so each length is its percent.
+// A 1-unit gap separates segments when more than one group has sales.
+$donut_live = array_filter($donut, function ($g) { return $g['units'] > 0; });
+$gap = count($donut_live) > 1 ? 1 : 0;
+$offset = 0;
+foreach ($donut as $key => &$g) {
+    $g['pct'] = $donut_units ? $g['units'] / $donut_units * 100 : 0;
+    $g['dash'] = max(0, $g['pct'] - $gap);
+    $g['offset'] = $offset;
+    $offset += $g['pct'];
+}
+unset($g);
+// Whole-number percents for the labels that always add up to 100 (largest remainder gets the spare points).
+if ($donut_units) {
+    foreach ($donut as $key => $g) { $donut[$key]['pct_label'] = (int)floor($g['pct']); }
+    $spare = 100 - array_sum(array_column($donut, 'pct_label'));
+    $by_rest = array_keys($donut);
+    usort($by_rest, function ($a, $b) use ($donut) { return ($donut[$b]['pct'] - floor($donut[$b]['pct'])) <=> ($donut[$a]['pct'] - floor($donut[$a]['pct'])); });
+    foreach (array_slice($by_rest, 0, $spare) as $key) $donut[$key]['pct_label']++;
+} else {
+    foreach ($donut as $key => $g) { $donut[$key]['pct_label'] = 0; }
+}
+
 // ---------- Sales chart: verified sales per month, last 12 months ----------
 $monthly = monthly_sales();
 $peak = max(array_column($monthly, 'sales'));
@@ -40,12 +75,26 @@ $page_title = 'Dashboard';
 require __DIR__ . '/_header.php';
 ?>
 <div class="page-head"><h1>Dashboard</h1><?= export_buttons('sales') ?></div>
-<div class="stats">
-  <?php foreach ($stats as $label => $n): ?><div class="stat"><b><?= $n ?></b><span><?= e($label) ?></span></div><?php endforeach; ?>
-  <div class="stat"><b><?= peso($sales_total) ?></b><span>Total sales (verified)</span></div>
-  <div class="stat"><b><?= peso($sales_month) ?></b><span>Sales this month</span></div>
-  <div class="stat"><b><?= peso($receivables) ?></b><span>Unpaid balances</span></div>
+<?php /* Summary band: money first (largest), then the counts. Counts that need someone to act
+         (payments to check, items out of stock) link to that page and are flagged when not zero. */
+$attention = ['Pending verification' => 'admin/payments.php', 'Out of stock items' => 'admin/inventory.php'];
+$count_links = ['Products' => 'admin/products.php', 'Orders' => 'admin/orders.php', 'Customers' => 'admin/customers.php'] + $attention; ?>
+<section class="kpis" aria-label="Shop summary">
+  <div class="kpi-money">
+    <div class="kpi kpi-lead"><span>Sales this month</span><b><?= peso($sales_month) ?></b><small><?= date('F Y') ?> &middot; verified payments</small></div>
+    <div class="kpi"><span>Total sales</span><b><?= peso($sales_total) ?></b><small>All verified payments</small></div>
+    <div class="kpi"><span>Unpaid balances</span><b><?= peso($receivables) ?></b><small>Still owed on open orders</small></div>
+  </div>
+  <div class="kpi-counts">
+    <?php foreach ($stats as $label => $n): $warn = isset($attention[$label]) && $n > 0; ?>
+      <a class="kpi-count<?= $warn ? ' is-warn' : '' ?>" href="<?= url($count_links[$label]) ?>">
+        <b><?= $n ?></b><span><?= e($label === 'Pending verification' ? 'Payments to check' : $label) ?></span></a>
+    <?php endforeach; ?>
+  </div>
+</section>
 </div>
+<div class="dash-charts">
+<div class="dash-chart-main">
 <div class="page-head"><h2>Sales per month</h2><span class="muted">Verified payments &middot; last 12 months</span></div>
 <div class="sales-chart">
   <div class="sc-plot" role="img" aria-label="Bar chart of verified sales per month for the last 12 months. The same numbers are in the table below.">
@@ -77,6 +126,39 @@ require __DIR__ . '/_header.php';
       <?php endforeach; ?>
     </table></div>
   </details>
+</div>
+</div>
+<div class="dash-chart-side">
+<div class="page-head"><h2>Units sold by performance</h2><span class="muted">Cancelled orders not counted</span></div>
+<div class="perf-donut">
+  <?php if (!$donut_units): ?>
+    <p class="muted">No items sold yet.</p>
+  <?php else: ?>
+    <div class="pd-ring">
+      <svg viewBox="0 0 42 42" role="img" aria-label="Circle chart: share of units sold by High, Moderate and Low performing items. The same numbers are listed beside it.">
+        <circle class="pd-track" cx="21" cy="21" r="15.9155"/>
+        <?php foreach ($donut as $key => $g): if (!$g['units']) continue; ?>
+          <circle class="pd-seg pd-<?= $key ?>" cx="21" cy="21" r="15.9155" data-group="<?= $key ?>"
+                  stroke-dasharray="<?= round($g['dash'], 3) ?> <?= round(100 - $g['dash'], 3) ?>"
+                  stroke-dashoffset="<?= round(25 - $g['offset'], 3) ?>"><title><?= e($g['label'] . ': ' . $g['units'] . ' units (' . $g['pct_label'] . '%)') ?></title></circle>
+        <?php endforeach; ?>
+      </svg>
+      <div class="pd-center" aria-hidden="true" data-total="<?= (int)$donut_units ?>">
+        <b><?= number_format($donut_units) ?></b><span>units sold</span>
+      </div>
+    </div>
+  <?php endif; ?>
+  <ul class="pd-legend">
+    <?php foreach ($donut as $key => $g): ?>
+      <li class="pd-<?= $key ?>" data-group="<?= $key ?>" data-units="<?= $g['units'] ?>" data-pct="<?= $g['pct_label'] ?>" tabindex="0">
+        <span class="pd-swatch" aria-hidden="true"></span>
+        <span class="pd-name"><?= e($g['label']) ?><small><?= $g['items'] ?> item<?= $g['items'] === 1 ? '' : 's' ?> &middot; <?= peso($g['revenue']) ?></small></span>
+        <span class="pd-val"><?= $g['pct_label'] ?>%<small><?= number_format($g['units']) ?> sold</small></span>
+      </li>
+    <?php endforeach; ?>
+  </ul>
+</div>
+</div>
 </div>
 <div class="page-head"><h2>Item performance</h2><span class="muted">Based on units sold &middot; cancelled orders not counted</span></div>
 <div class="perf-grid">

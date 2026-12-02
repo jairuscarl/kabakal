@@ -62,7 +62,7 @@ require __DIR__ . '/_header.php';
     <?php else: ?><span class="muted">&mdash;</span><?php endif; ?></td>
     <td><?= e($r['full_name']) ?></td>
     <td><?= stars_display($r['rating']) ?></td>
-    <td style="max-width:360px; white-space:pre-wrap; overflow-wrap:anywhere"><?= e($r['comment']) ?></td><td><?= !empty($r['equipment_name']) ? e($r['equipment_name']) : '<span class="muted">&mdash;</span>' ?></td>
+    <td style="max-width:360px; white-space:pre-wrap; overflow-wrap:anywhere"><?= e($r['comment']) ?></td><td class="wrap"><?= !empty($r['equipment_name']) ? e($r['equipment_name']) : '<span class="muted">&mdash;</span>' ?></td>
     <td><?= (int)$r['like_count'] ?></td>
     <td style="max-width:320px">
       <?php if (empty($replies[$r['review_id']])): ?>

@@ -43,7 +43,7 @@ require __DIR__ . '/_header.php';
 <div class="table-wrap" style="margin-top:24px"><table>
   <tr><th>Name</th><th>Description</th><th>Products</th><th></th></tr>
   <?php foreach ($cats as $c): ?>
-  <tr><td><?= e($c['name']) ?></td><td><?= e($c['description']) ?></td><td><?= (int)$c['product_count'] ?></td>
+  <tr><td><?= e($c['name']) ?></td><td class="wrap"><?= e($c['description']) ?></td><td><?= (int)$c['product_count'] ?></td>
     <td class="actions"><a class="btn btn-sm btn-outline" href="<?= url('admin/categories.php?edit=' . (int)$c['category_id']) ?>">Edit</a>
       <form method="post" class="inline-form" data-confirm="Delete this category?"><?= csrf_field() ?>
         <input type="hidden" name="action" value="delete"><input type="hidden" name="category_id" value="<?= (int)$c['category_id'] ?>">
